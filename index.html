@@ -19,7 +19,6 @@
     --border: #e0e0e0;
     --shadow: 0 2px 12px rgba(0,0,0,0.08);
   }
-
   [data-theme="dark"] {
     --text: #e8e8e8;
     --text-muted: #a0a0a0;
@@ -28,9 +27,7 @@
     --border: #333;
     --shadow: 0 2px 12px rgba(0,0,0,0.4);
   }
-
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
   body {
     font-family: 'Segoe UI', Tahoma, 'Cairo', sans-serif;
     background: var(--bg);
@@ -38,8 +35,6 @@
     line-height: 1.7;
     transition: background 0.3s, color 0.3s;
   }
-
-  /* ===== Header ===== */
   header {
     background: linear-gradient(135deg, var(--rust-orange), var(--rust-accent));
     color: white;
@@ -47,17 +42,8 @@
     text-align: center;
     position: relative;
   }
-
-  header h1 {
-    font-size: 2.5rem;
-    margin-bottom: 0.5rem;
-  }
-
-  header p {
-    font-size: 1.1rem;
-    opacity: 0.95;
-  }
-
+  header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 1.1rem; opacity: 0.95; }
   .theme-toggle {
     position: absolute;
     top: 1rem;
@@ -69,12 +55,8 @@
     border-radius: 8px;
     cursor: pointer;
     font-size: 1rem;
-    transition: background 0.2s;
   }
-
   .theme-toggle:hover { background: rgba(255,255,255,0.35); }
-
-  /* ===== Nav ===== */
   nav {
     background: var(--card-bg);
     border-bottom: 1px solid var(--border);
@@ -83,7 +65,6 @@
     z-index: 100;
     box-shadow: var(--shadow);
   }
-
   nav ul {
     list-style: none;
     display: flex;
@@ -94,7 +75,6 @@
     max-width: 1200px;
     margin: 0 auto;
   }
-
   nav a {
     color: var(--text);
     text-decoration: none;
@@ -103,24 +83,10 @@
     font-weight: 600;
     transition: background 0.2s, color 0.2s;
   }
-
-  nav a:hover {
-    background: var(--rust-orange);
-    color: white;
-  }
-
-  /* ===== Container ===== */
-  .container {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 2rem 1rem;
-  }
-
-  section {
-    margin-bottom: 3rem;
-    scroll-margin-top: 80px;
-  }
-
+  nav a:hover { background: var(--rust-orange); color: white; }
+  nav a.wiki-link { background: var(--rust-orange); color: white; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+  section { margin-bottom: 3rem; scroll-margin-top: 80px; }
   h2 {
     font-size: 1.8rem;
     color: var(--rust-orange);
@@ -129,23 +95,14 @@
     border-bottom: 3px solid var(--rust-orange);
     display: inline-block;
   }
-
-  h3 {
-    font-size: 1.3rem;
-    margin: 1.5rem 0 0.75rem;
-    color: var(--text);
-  }
-
+  h3 { font-size: 1.3rem; margin: 1.5rem 0 0.75rem; color: var(--text); }
   p { margin-bottom: 1rem; }
-
-  /* ===== Cards ===== */
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 1.25rem;
     margin-top: 1rem;
   }
-
   .card {
     background: var(--card-bg);
     border: 1px solid var(--border);
@@ -154,36 +111,12 @@
     box-shadow: var(--shadow);
     transition: transform 0.2s, box-shadow 0.2s;
   }
-
-  .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 6px 20px rgba(206,66,43,0.25);
-  }
-
-  .card .icon {
-    font-size: 2rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .card h4 {
-    font-size: 1.1rem;
-    margin-bottom: 0.4rem;
-    color: var(--rust-orange);
-  }
-
-  .card p {
-    font-size: 0.95rem;
-    color: var(--text-muted);
-    margin: 0;
-  }
-
-  /* ===== Books / Files ===== */
-  .file-list {
-    display: grid;
-    gap: 0.9rem;
-    margin-top: 1rem;
-  }
-
+  .card:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(206,66,43,0.25); }
+  .card .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .card h4 { font-size: 1.1rem; margin-bottom: 0.4rem; color: var(--rust-orange); }
+  .card p { font-size: 0.95rem; color: var(--text-muted); margin: 0; }
+  .card a { color: inherit; text-decoration: none; }
+  .file-list { display: grid; gap: 0.9rem; margin-top: 1rem; }
   .file-item {
     display: flex;
     align-items: center;
@@ -194,33 +127,11 @@
     padding: 1rem 1.25rem;
     transition: border-color 0.2s, transform 0.2s;
   }
-
-  .file-item:hover {
-    border-color: var(--rust-orange);
-    transform: translateX(-4px);
-  }
-
-  .file-item .file-icon {
-    font-size: 1.8rem;
-    flex-shrink: 0;
-  }
-
-  .file-item .file-info {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .file-item .file-name {
-    font-weight: 700;
-    word-break: break-word;
-    color: var(--text);
-  }
-
-  .file-item .file-desc {
-    font-size: 0.88rem;
-    color: var(--text-muted);
-  }
-
+  .file-item:hover { border-color: var(--rust-orange); transform: translateX(-4px); }
+  .file-item .file-icon { font-size: 1.8rem; flex-shrink: 0; }
+  .file-item .file-info { flex: 1; min-width: 0; }
+  .file-item .file-name { font-weight: 700; word-break: break-word; color: var(--text); }
+  .file-item .file-desc { font-size: 0.88rem; color: var(--text-muted); }
   .file-item .file-link {
     flex-shrink: 0;
     background: var(--rust-orange);
@@ -230,12 +141,8 @@
     border-radius: 8px;
     font-size: 0.9rem;
     font-weight: 600;
-    transition: background 0.2s;
   }
-
   .file-item .file-link:hover { background: var(--rust-accent); }
-
-  /* ===== Chapters Table ===== */
   .chapters {
     width: 100%;
     border-collapse: collapse;
@@ -245,26 +152,13 @@
     overflow: hidden;
     box-shadow: var(--shadow);
   }
-
-  .chapters th, .chapters td {
-    padding: 0.8rem 1rem;
-    text-align: right;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .chapters th {
-    background: var(--rust-orange);
-    color: white;
-    font-weight: 700;
-  }
-
+  .chapters th, .chapters td { padding: 0.8rem 1rem; text-align: right; border-bottom: 1px solid var(--border); }
+  .chapters th { background: var(--rust-orange); color: white; font-weight: 700; }
   .chapters tr:last-child td { border-bottom: none; }
-
   .chapters tr:hover td { background: rgba(206,66,43,0.08); }
-
+  .chapters td a { color: var(--text); text-decoration: none; font-weight: 600; }
+  .chapters td a:hover { color: var(--rust-orange); text-decoration: underline; }
   .status { font-size: 1.1rem; }
-
-  /* ===== Code Block ===== */
   pre {
     background: var(--rust-gray);
     color: #f0f0f0;
@@ -278,20 +172,7 @@
     margin: 1rem 0;
     border-right: 4px solid var(--rust-orange);
   }
-
   code { font-family: 'Courier New', monospace; }
-
-  .inline-code {
-    background: rgba(206,66,43,0.12);
-    color: var(--rust-orange);
-    padding: 0.15rem 0.45rem;
-    border-radius: 5px;
-    font-size: 0.9em;
-    direction: ltr;
-    display: inline-block;
-  }
-
-  /* ===== Hero Buttons ===== */
   .btn {
     display: inline-block;
     background: var(--rust-orange);
@@ -306,29 +187,15 @@
     cursor: pointer;
     font-size: 1rem;
   }
-
   .btn:hover { background: var(--rust-accent); transform: translateY(-2px); }
-
   .btn-outline {
     background: transparent;
     border: 2px solid var(--rust-orange);
     color: var(--rust-orange);
   }
-
   .btn-outline:hover { background: var(--rust-orange); color: white; }
-
-  /* ===== Footer ===== */
-  footer {
-    background: var(--rust-dark);
-    color: #ddd;
-    text-align: center;
-    padding: 2rem 1rem;
-    margin-top: 3rem;
-  }
-
+  footer { background: var(--rust-dark); color: #ddd; text-align: center; padding: 2rem 1rem; margin-top: 3rem; }
   footer a { color: var(--rust-orange); text-decoration: none; }
-
-  /* ===== Search ===== */
   .search-box {
     width: 100%;
     max-width: 500px;
@@ -341,20 +208,8 @@
     margin: 1rem 0;
     font-family: inherit;
   }
-
-  .search-box:focus {
-    outline: none;
-    border-color: var(--rust-orange);
-  }
-
-  .no-results {
-    text-align: center;
-    color: var(--text-muted);
-    padding: 1rem;
-    display: none;
-  }
-
-  /* ===== Responsive ===== */
+  .search-box:focus { outline: none; border-color: var(--rust-orange); }
+  .no-results { text-align: center; color: var(--text-muted); padding: 1rem; display: none; }
   @media (max-width: 600px) {
     header h1 { font-size: 1.8rem; }
     nav ul { gap: 0.2rem; }
@@ -367,14 +222,16 @@
 </head>
 <body>
 
-<!-- ===== HEADER ===== -->
 <header>
   <button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع الليلي">🌙 الوضع الليلي</button>
   <h1>🦀 Rust بالعربية</h1>
   <p>تبسيط مفاهيم لغة Rust للمبتدئين — مرجع عربي شامل</p>
+  <div style="margin-top:1rem;">
+    <a class="btn" style="background:white;color:#CE422B;" href="https://github.com/khalidaitSahall/rust/wiki">📖 افتح Wiki كاملة</a>
+    <a class="btn" style="background:rgba(255,255,255,0.2);border:1px solid white;" href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">🚀 ابدأ من هنا</a>
+  </div>
 </header>
 
-<!-- ===== NAV ===== -->
 <nav>
   <ul>
     <li><a href="#about">عن المشروع</a></li>
@@ -383,12 +240,12 @@
     <li><a href="#chapters">📖 الفصول</a></li>
     <li><a href="#start">🚀 كيف تبدأ</a></li>
     <li><a href="#contribute">🤝 المساهمة</a></li>
+    <li><a class="wiki-link" href="https://github.com/khalidaitSahall/rust/wiki">📖 Wiki</a></li>
   </ul>
 </nav>
 
 <main class="container">
 
-  <!-- ===== ABOUT ===== -->
   <section id="about">
     <h2>📖 عن المشروع</h2>
     <p>
@@ -396,58 +253,25 @@
       يهدف إلى تبسيط المفاهيم المعقدة بأسلوب عربي واضح، ومساعدة المبتدئين على بدء
       رحلتهم من الصفر، وتطوير مهارات الكتابة الاحترافية بكود Rust نظيف وآمن.
     </p>
+    <p>كل الدروس موجودة في <strong>Wiki</strong> بنفس الأسلوب: شرح قبل الكود، وكود بعد كل فقرة، وجدول أخطاء شائعة في الآخر.</p>
     <div class="cards">
-      <div class="card">
-        <div class="icon">🎯</div>
-        <h4>تبسيط المفاهيم</h4>
-        <p>شرح مبسّط بالعربية للمفاهيم المعقدة في Rust.</p>
-      </div>
-      <div class="card">
-        <div class="icon">🚀</div>
-        <h4>من الصفر</h4>
-        <p>مناسب للمبتدئين تماماً في تعلم لغة Rust.</p>
-      </div>
-      <div class="card">
-        <div class="icon">✍️</div>
-        <h4>كود احترافي</h4>
-        <p>تعلّم كتابة كود Rust نظيف وآمن واحترافي.</p>
-      </div>
-      <div class="card">
-        <div class="icon">🌍</div>
-        <h4>محتوى عربي</h4>
-        <p>إثراء المحتوى العربي في لغات البرمجة الحديثة.</p>
-      </div>
+      <a class="card" href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started"><div class="icon">🚀</div><h4>ابدأ من هنا — التثبيت</h4><p>تثبيت Rust على Windows و Linux و Mac في 5 دقائق.</p></a>
+      <a class="card" href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust"><div class="icon">📖</div><h4>الأساسيات</h4><p>متغيرات، دوال، شروط، حلقات، Vec — من الصفر.</p></a>
+      <a class="card" href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing"><div class="icon">🧠</div><h4>الملكية والاستعارة</h4><p>أهم مفهوم في Rust، مشروح خطوة بخطوة.</p></a>
+      <a class="card" href="https://github.com/khalidaitSahall/rust/wiki/FAQ"><div class="icon">❓</div><h4>الأسئلة الشائعة</h4><p>أكثر الأسئلة التي يسألها المبتدئون، مع كود لكل جواب.</p></a>
     </div>
   </section>
 
-  <!-- ===== WHY RUST ===== -->
   <section id="why">
     <h2>🎯 لماذا Rust؟</h2>
     <div class="cards">
-      <div class="card">
-        <div class="icon">⚡</div>
-        <h4>سريعة</h4>
-        <p>أداء يقارب C و C++ في السرعة.</p>
-      </div>
-      <div class="card">
-        <div class="icon">🛡️</div>
-        <h4>آمنة</h4>
-        <p>أمان الذاكرة (Memory Safety) بدون Garbage Collector.</p>
-      </div>
-      <div class="card">
-        <div class="icon">🔧</div>
-        <h4>حديثة</h4>
-        <p>تدعم البرمجة الوظيفية والمتوازية.</p>
-      </div>
-      <div class="card">
-        <div class="icon">💼</div>
-        <h4>مطلوبة</h4>
-        <p>في Linux Kernel، WebAssembly، Blockchain، Embedded Systems.</p>
-      </div>
+      <div class="card"><div class="icon">⚡</div><h4>سريعة</h4><p>أداء يقارب C و C++ في السرعة.</p></div>
+      <div class="card"><div class="icon">🛡</div><h4>آمنة</h4><p>أمان الذاكرة (Memory Safety) بدون Garbage Collector.</p></div>
+      <div class="card"><div class="icon">🔧</div><h4>حديثة</h4><p>تدعم البرمجة الوظيفية والمتوازية.</p></div>
+      <div class="card"><div class="icon">💼</div><h4>مطلوبة</h4><p>في Linux Kernel، WebAssembly، Blockchain، Embedded Systems.</p></div>
     </div>
   </section>
 
-  <!-- ===== BOOKS / FILES ===== -->
   <section id="books">
     <h2>📚 الكتب والمراجع</h2>
     <p>يحتوي المستودع على مجموعة من الكتب والمراجع العربية لتعلّم Rust. اضغط على أي ملف لتحميله أو فتحه مباشرة من GitHub.</p>
@@ -461,7 +285,6 @@
         </div>
         <a class="file-link" href="https://github.com/khalidaitSahall/rust/raw/main/Kitab-Rust-150-Final-V2.pdf" target="_blank" rel="noopener">📥 تحميل</a>
       </div>
-
       <div class="file-item" data-name="rust book clear examples docx أمثلة واضحة">
         <div class="file-icon">📘</div>
         <div class="file-info">
@@ -470,7 +293,6 @@
         </div>
         <a class="file-link" href="https://github.com/khalidaitSahall/rust/raw/main/Rust-Book-V2-Clear-Examples.docx" target="_blank" rel="noopener">📥 تحميل</a>
       </div>
-
       <div class="file-item" data-name="rust rip tutorial translated arabic docx ترجمة عربية">
         <div class="file-icon">📗</div>
         <div class="file-info">
@@ -479,7 +301,6 @@
         </div>
         <a class="file-link" href="https://github.com/khalidaitSahall/rust/raw/main/Rust-RIP-Tutorial-Translated-Arabic.docx" target="_blank" rel="noopener">📥 تحميل</a>
       </div>
-
       <div class="file-item" data-name="rust rip tutorial translated arabic pdf ترجمة عربية">
         <div class="file-icon">📙</div>
         <div class="file-info">
@@ -488,81 +309,69 @@
         </div>
         <a class="file-link" href="https://github.com/khalidaitSahall/rust/raw/main/Rust-RIP-Tutorial-Translated-Arabic.pdf" target="_blank" rel="noopener">📥 تحميل</a>
       </div>
-
       <div class="file-item" data-name="readme.md ملف التعريف">
         <div class="file-icon">📄</div>
         <div class="file-info">
           <div class="file-name">README.md</div>
           <div class="file-desc">ملف تعريف المشروع على GitHub</div>
         </div>
-        <a class="file-link" href="https://github.com/khalidaitSahall/rust/blob/main/README.md" target="_blank" rel="noopener">👁️ عرض</a>
+        <a class="file-link" href="https://github.com/khalidaitSahall/rust/blob/main/README.md" target="_blank" rel="noopener">👁 عرض</a>
       </div>
     </div>
     <p class="no-results" id="noResults">لا توجد نتائج مطابقة لبحثك.</p>
-
     <p style="margin-top:1.5rem;">
       🔗 <a href="https://github.com/khalidaitSahall/rust" target="_blank" rel="noopener" style="color:var(--rust-orange); font-weight:700;">عرض جميع الملفات على GitHub</a>
+      • 📖 <a href="https://github.com/khalidaitSahall/rust/wiki" target="_blank" rel="noopener" style="color:var(--rust-orange); font-weight:700;">عرض كل الدروس في Wiki</a>
     </p>
   </section>
 
-  <!-- ===== CHAPTERS ===== -->
   <section id="chapters">
-    <h2>📖 الفصول التعليمية</h2>
-    <p>سيتم تنظيم المحتوى على شكل فصول تدريجية:</p>
+    <h2>📖 الفصول التعليمية — كلها في Wiki</h2>
+    <p>اضغط على أي فصل باش تمشي لصفحة Wiki ديالو مباشرة. كل فصل بنفس الأسلوب: شرح قبل الكود، وكود بعد كل فقرة.</p>
     <table class="chapters">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>الفصل</th>
-          <th>الحالة</th>
-        </tr>
-      </thead>
+      <thead><tr><th>#</th><th>الفصل</th><th>الرابط</th><th>الحالة</th></tr></thead>
       <tbody>
-        <tr><td>01</td><td>مقدمة إلى Rust وتثبيتها</td><td class="status">⏳</td></tr>
-        <tr><td>02</td><td>المتغيرات وأنواع البيانات</td><td class="status">⏳</td></tr>
-        <tr><td>03</td><td>التحكم في التدفق (if, match, loops)</td><td class="status">⏳</td></tr>
-        <tr><td>04</td><td>الدوال (Functions)</td><td class="status">⏳</td></tr>
-        <tr><td>05</td><td>الملكية (Ownership) والاستعارة (Borrowing)</td><td class="status">⏳</td></tr>
-        <tr><td>06</td><td>Structs و Enums</td><td class="status">⏳</td></tr>
-        <tr><td>07</td><td>Pattern Matching</td><td class="status">⏳</td></tr>
-        <tr><td>08</td><td>Traits و Generics</td><td class="status">⏳</td></tr>
-        <tr><td>09</td><td>إدارة الأخطاء (Error Handling)</td><td class="status">⏳</td></tr>
-        <tr><td>10</td><td>المؤشرات الذكية (Smart Pointers)</td><td class="status">⏳</td></tr>
-        <tr><td>11</td><td>Concurrency (التزامن)</td><td class="status">⏳</td></tr>
-        <tr><td>12</td><td>Cargo وإدارة المشاريع</td><td class="status">⏳</td></tr>
-        <tr><td>13</td><td>مشاريع تطبيقية</td><td class="status">⏳</td></tr>
+        <tr><td>01</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">مقدمة إلى Rust وتثبيتها</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>02</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">المتغيرات وأنواع البيانات</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>03</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">التحكم في التدفق (if, match, loops)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>04</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">الدوال (Functions)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>05</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing">الملكية (Ownership) والاستعارة (Borrowing)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>06</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">Structs و Enums</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>07</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">Pattern Matching</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>08</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics">Traits و Generics</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>09</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling">إدارة الأخطاء (Error Handling)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>10</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">المؤشرات الذكية (Smart Pointers)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>11</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Concurrency">Concurrency (التزامن)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Concurrency">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>12</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">Cargo وإدارة المشاريع</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">📖 افتح</a></td><td class="status">✅</td></tr>
+        <tr><td>13</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/FAQ">مشاريع تطبيقية + أسئلة شائعة</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/FAQ">📖 افتح</a></td><td class="status">✅</td></tr>
       </tbody>
     </table>
-    <p style="margin-top:1rem; color:var(--text-muted);">⏳ = قيد الإنجاز | ✅ = مكتمل</p>
+    <p style="margin-top:1rem; color:var(--text-muted);">✅ = مكتمل في Wiki | اضغط على اسم الفصل باش تمشي ل Wiki</p>
   </section>
 
-  <!-- ===== START ===== -->
   <section id="start">
     <h2>🚀 كيف تبدأ؟</h2>
     <h3>1. ثبّت Rust</h3>
-    <p>من الموقع الرسمي: <a href="https://rustup.rs" target="_blank" rel="noopener" style="color:var(--rust-orange);">rustup.rs</a></p>
-
+    <p>من الموقع الرسمي: <a href="https://rustup.rs" target="_blank" rel="noopener" style="color:var(--rust-orange);">rustup.rs</a> — أو اقرأ الشرح الكامل بالعربية في <a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started" style="color:var(--rust-orange);font-weight:700;">صفحة البداية في Wiki</a></p>
     <h3>2. تحقق من التثبيت</h3>
     <pre><code>rustc --version
 cargo --version</code></pre>
-
     <h3>3. استنسخ المشروع</h3>
     <pre><code>git clone https://github.com/khalidaitSahall/rust.git
 cd rust</code></pre>
-
     <h3>4. ابدأ التعلم</h3>
-    <p>افتح أحد الكتب أعلاه وابدأ من الفصل الأول، أو تصفح ملفات المستودع مباشرة.</p>
-
+    <p>افتح أحد الكتب أعلاه وابدأ من الفصل الأول، أو ادخل مباشرة لأي درس في Wiki.</p>
     <div style="text-align:center; margin-top:1.5rem;">
+      <a class="btn" href="https://github.com/khalidaitSahall/rust/wiki" target="_blank" rel="noopener">📖 افتح Wiki</a>
       <a class="btn" href="https://github.com/khalidaitSahall/rust" target="_blank" rel="noopener">⭐ زيارة المستودع</a>
-      <a class="btn btn-outline" href="https://rustup.rs" target="_blank" rel="noopener">⬇️ تثبيت Rust</a>
+      <a class="btn btn-outline" href="https://rustup.rs" target="_blank" rel="noopener">⬇ تثبيت Rust</a>
     </div>
   </section>
 
-  <!-- ===== CONTRIBUTE ===== -->
   <section id="contribute">
     <h2>🤝 المساهمة</h2>
     <p>المساهمات مرحّب بها! سواء بتصحيح الأخطاء، أو تحسين المحتوى، أو ترجمة مفاهيم، أو إضافة أمثلة وتمارين.</p>
+    <p>اقرأ الدليل الكامل في <a href="https://github.com/khalidaitSahall/rust/wiki/Contributing" style="color:var(--rust-orange);font-weight:700;">صفحة المساهمة في Wiki</a></p>
     <pre><code># 1. اعمل Fork للمشروع
 # 2. أنشئ فرعاً جديداً
 git checkout -b feature/اسم-الميزة
@@ -578,25 +387,23 @@ git push origin feature/اسم-الميزة
 
 </main>
 
-<!-- ===== FOOTER ===== -->
 <footer>
   <p>🦀 <strong>Rust بالعربية</strong> — مشروع تعليمي مفتوح المصدر</p>
   <p style="margin-top:0.5rem;">
     <a href="https://github.com/khalidaitSahall/rust" target="_blank" rel="noopener">المستودع على GitHub</a> ·
-    صُنع بـ ❤️ للمجتمع العربي
+    <a href="https://github.com/khalidaitSahall/rust/wiki" target="_blank" rel="noopener">Wiki كاملة</a> ·
+    صُنع بـ ❤ للمجتمع العربي
   </p>
 </footer>
 
 <script>
-  // ===== Theme Toggle =====
   const themeToggle = document.getElementById('themeToggle');
   const body = document.body;
   const savedTheme = localStorage.getItem('rust-theme') || 'light';
   if (savedTheme === 'dark') {
     body.setAttribute('data-theme', 'dark');
-    themeToggle.textContent = '☀️ الوضع النهاري';
+    themeToggle.textContent = '☀ الوضع النهاري';
   }
-
   themeToggle.addEventListener('click', () => {
     const isDark = body.getAttribute('data-theme') === 'dark';
     if (isDark) {
@@ -606,15 +413,12 @@ git push origin feature/اسم-الميزة
     } else {
       body.setAttribute('data-theme', 'dark');
       localStorage.setItem('rust-theme', 'dark');
-      themeToggle.textContent = '☀️ الوضع النهاري';
+      themeToggle.textContent = '☀ الوضع النهاري';
     }
   });
-
-  // ===== Search Filter =====
   const searchBox = document.getElementById('searchBox');
   const fileItems = document.querySelectorAll('.file-item');
   const noResults = document.getElementById('noResults');
-
   searchBox.addEventListener('input', () => {
     const q = searchBox.value.trim().toLowerCase();
     let visible = 0;
@@ -626,18 +430,15 @@ git push origin feature/اسم-الميزة
     });
     noResults.style.display = (visible === 0 && q !== '') ? 'block' : 'none';
   });
-
-  // ===== Smooth Scroll =====
   document.querySelectorAll('nav a').forEach(link => {
     link.addEventListener('click', e => {
-      const target = document.querySelector(link.getAttribute('href'));
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth' });
+      const href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        const target = document.querySelector(href);
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
       }
     });
   });
 </script>
-
 </body>
 </html>
