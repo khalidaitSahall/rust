@@ -1,59 +1,71 @@
-#Rust بالعربية - تبسيط مفاهيم لغة Rust
+# Rust بالعربية — تعلم Rust من الصفر حتى الاحتراف
 
-<div align="center">
-
-![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)
-![Arabic](https://img.shields.io/badge/اللغة-العربية-green?style=for-the-badge)
-![Beginners](https://img.shields.io/badge/للمبتدئين-✔-blue?style=for-the-badge)
-
-**مشروع تعليمي يهدف إلى تبسيط مفاهيم لغة Rust باللغة العربية، ومساعدة المبتدئين على تعلم اللغة واحتراف الكتابة بها.**
-
-</div>
+مرحباً بك في مشروع **Rust بالعربية**. هنا ستتعلم Rust بالعربية، من الصفر حتى الاحتراف، بنفس الأسلوب: شرح قبل الكود، وكود بعد كل فقرة، وجدول أخطاء شائعة في الآخر.
 
 ---
 
-## 📖 عن المشروع
+## 🚀 ابدأ من هنا
 
-هذا المشروع عبارة عن **مرجع عربي مبسّط** لمفاهيم لغة **Rust**، يهدف إلى:
+| بغيتي شنو؟ | فين تمشي؟ |
+|-----------|-----------|
+| تثبّت Rust على جهازك | [🚀 البداية — التثبيت](https://github.com/khalidaitSahall/rust/wiki/Getting-Started) |
+| تبدأ التعلم من الصفر | [📖 الأساسيات](https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust) |
+| تفهم الملكية والاستعارة | [🧠 الملكية](https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing) |
+| تتعلم Structs و Enums | [🏗 Structs](https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums) |
+| تتعلم Traits و Generics | [🎭 Traits](https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics) |
+| تتعلم إدارة الأخطاء | [⚠ الأخطاء](https://github.com/khalidaitSahall/rust/wiki/Error-Handling) |
+| تتعلم التزامن | [⚡ Concurrency](https://github.com/khalidaitSahall/rust/wiki/Concurrency) |
+| أسئلة شائعة | [❓ FAQ](https://github.com/khalidaitSahall/rust/wiki/FAQ) |
+| تساهم في المشروع | [🤝 المساهمة](https://github.com/khalidaitSahall/rust/wiki/Contributing) |
 
-- 🎯 تبسيط المفاهيم المعقدة في لغة Rust بأسلوب عربي واضح.
-- 🚀 مساعدة المبتدئين على بدء رحلتهم في تعلم Rust من الصفر.
-- ✍️ تطوير مهارات الكتابة الاحترافية بكود Rust نظيف وآمن.
-- 🌍 إثراء المحتوى العربي في مجال لغات البرمجة الحديثة.
-
----
-
-## 🎯 لماذا Rust؟
-
-- ⚡ **سريعة** مثل C و C++.
-- 🛡️ **آمنة** من أخطاء الذاكرة (Memory Safety) بدون Garbage Collector.
-- 🔧 **حديثة** بتصميم يدعم البرمجة الوظيفية والمتوازية.
-- 💼 **مطلوبة** في سوق العمل (Linux Kernel، WebAssembly، Blockchain، Embedded Systems).
+> **كل الدروس في Wiki:** https://github.com/khalidaitSahall/rust/wiki
 
 ---
 
-## 📚 المحتويات
+## 📖 كيف تقرأ الدروس؟
 
-سيتم تنظيم المحتوى على شكل فصول تدريجية:
+كل صفحة في هذا المشروع مكتوبة بنفس الأسلوب:
 
-| # | الفصل | الحالة |
-|---|-------|--------|
-| 01 | مقدمة إلى Rust وتثبيتها | ⏳ |
-| 02 | المتغيرات وأنواع البيانات | ⏳ |
-| 03 | التحكم في التدفق (if, match, loops) | ⏳ |
-| 04 | الدوال (Functions) | ⏳ |
-| 05 | الملكية (Ownership) والاستعارة (Borrowing) | ⏳ |
-| 06 | Structs و Enums | ⏳ |
-| 07 | Pattern Matching | ⏳ |
-| 08 | Traits و Generics | ⏳ |
-| 09 | إدارة الأخطاء (Error Handling) | ⏳ |
-| 10 | المؤشرات الذكية (Smart Pointers) | ⏳ |
-| 11 | Concurrency (التزامن) | ⏳ |
-| 12 | Cargo وإدارة المشاريع | ⏳ |
-| 13 | مشاريع تطبيقية | ⏳ |
-
-> ⏳ = قيد الإنجاز | ✅ = مكتمل
+1. **شرح قبل الكود** — تفهم الفكرة أولاً
+2. **كود بعد كل فقرة** — تشوف الفكرة كتخدم كيفاش
+3. **جدول أخطاء شائعة في الآخر** — تعرف الأخطاء قبل ما توقع فيهم
 
 ---
 
-## 🗂️ هيكل المشروع
+## 🛠️ التثبيت السريع
+
+```bash
+# على Linux و Mac
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# على Windows — في PowerShell
+winget install Rustlang.Rustup
+
+# التأكد
+rustc --version
+cargo --version
+```
+
+التفاصيل الكاملة في: [Getting-Started](https://github.com/khalidaitSahall/rust/wiki/Getting-Started)
+
+---
+
+## 🤝 المساهمة
+
+بغيتي تساهم؟ مرحباً بك!
+
+1. دير Fork للمشروع
+2. عدّل في فرع جديد
+3. أرسل Pull Request
+
+التفاصيل الكاملة في: [Contributing](https://github.com/khalidaitSahall/rust/wiki/Contributing)
+
+---
+
+## 📄 الرخصة
+
+هذا المشروع مجاني للتعلم. يمكنك قراءته ومشاركته مع أي شخص.
+
+---
+
+[🌐 افتح Wiki كاملة](https://github.com/khalidaitSahall/rust/wiki) • [⭐ اعمل Star للمشروع](https://github.com/khalidaitSahall/rust)
