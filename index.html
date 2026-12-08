@@ -1,123 +1,690 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rust بالعربية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-body{font-family:system-ui;max-width:800px;margin:40px auto;padding:20px;line-height:1.8;background:#0d1117;color:#e6edf3}
-a{color:#58a6ff;text-decoration:none}a:hover{text-decoration:underline}
-.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin:12px 0}
-.btn{display:inline-block;background:#238636;color:white;padding:12px 20px;border-radius:8px;margin:6px}
-h1{font-size:32px} h2{margin-top:30px}
+:root{
+  --bg:#090d13;
+  --bg-elevated:#0f1622;
+  --surface:#131b29;
+  --surface-hover:#192336;
+  --border:rgba(148,163,184,0.14);
+  --border-strong:rgba(148,163,184,0.26);
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --accent:#f97316;
+  --accent-hover:#ea580c;
+  --accent-soft:rgba(249,115,22,0.14);
+  --success:#10b981;
+  --success-hover:#059669;
+  --link:#38bdf8;
+  --shadow:0 18px 40px -18px rgba(0,0,0,0.65);
+}
+*{box-sizing:border-box}
+body{
+  font-family:'Cairo',system-ui,-apple-system,sans-serif;
+  max-width:920px;
+  margin:0 auto;
+  padding:32px 20px 64px;
+  line-height:1.85;
+  background:
+    radial-gradient(circle at 85% 0%, rgba(249,115,22,0.12), transparent 42%),
+    radial-gradient(circle at 12% 18%, rgba(56,189,248,0.08), transparent 38%),
+    var(--bg);
+  color:var(--text);
+}
+a{color:var(--link);text-decoration:none;transition:color .2s ease}
+a:hover{color:#7dd3fc;text-decoration:underline}
+
+/* Hero Section */
+.hero{
+  background:linear-gradient(145deg, rgba(19,27,41,0.96), rgba(15,22,34,0.92));
+  border:1px solid var(--border-strong);
+  border-radius:18px;
+  padding:28px;
+  margin-bottom:24px;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:"";
+  position:absolute;
+  inset-block-start:0;
+  inset-inline:0;
+  height:3px;
+  background:linear-gradient(90deg, var(--accent), #fb923c, var(--link));
+}
+.badge-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12.5px;
+  font-weight:700;
+  color:#fdba74;
+  background:var(--accent-soft);
+  border:1px solid rgba(249,115,22,0.3);
+  padding:4px 12px;
+  border-radius:999px;
+  margin-bottom:10px;
+}
+h1{
+  font-size:clamp(28px, 4vw, 38px);
+  font-weight:800;
+  margin:0 0 10px;
+  letter-spacing:-0.01em;
+  line-height:1.3;
+}
+.hero > p{
+  color:var(--muted);
+  font-size:15.5px;
+  margin:0 0 20px;
+  max-width:70ch;
+}
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+h2{
+  margin:0 0 12px;
+  font-size:21px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:24px;
+  margin:18px 0;
+  box-shadow:var(--shadow);
+}
+.card > p{
+  color:var(--muted);
+  margin-top:0;
+  font-size:14.5px;
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:linear-gradient(135deg, var(--accent), var(--accent-hover));
+  color:#fff;
+  padding:11px 20px;
+  border-radius:10px;
+  margin:0;
+  font-weight:700;
+  font-size:14.5px;
+  border:1px solid rgba(255,255,255,0.12);
+  box-shadow:0 8px 20px -8px rgba(249,115,22,0.65);
+  transition:transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+.btn:hover{
+  color:#fff;
+  text-decoration:none;
+  transform:translateY(-1px);
+  filter:brightness(1.06);
+}
+.btn-secondary{
+  background:var(--bg-elevated);
+  color:var(--text);
+  border:1px solid var(--border-strong);
+  box-shadow:none;
+}
+.btn-secondary:hover{
+  background:var(--surface-hover);
+  color:var(--text);
+}
+
+/* Lessons Grid */
+.lessons-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));
+  gap:10px;
+  margin-top:14px;
+}
+.lesson-item{
+  margin:0;
+}
+.lesson-item a{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  border-radius:10px;
+  background:var(--bg-elevated);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-weight:600;
+  font-size:14px;
+  transition:background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.lesson-item a:hover{
+  background:var(--surface-hover);
+  border-color:rgba(249,115,22,0.45);
+  color:#fff;
+  text-decoration:none;
+  transform:translateY(-1px);
+}
+
+/* Code Block */
+pre{
+  font-family:'JetBrains Mono',monospace;
+  font-size:13.5px;
+  background:#070a0f;
+  border:1px solid var(--border-strong);
+  padding:14px 16px;
+  border-radius:12px;
+  overflow-x:auto;
+  direction:ltr;
+  text-align:left;
+  color:#e2e8f0;
+  margin:8px 0 0;
+}
+
+/* Search & Filter Tabs */
+.search{
+  width:100%;
+  padding:12px 16px;
+  border-radius:11px;
+  border:1px solid var(--border-strong);
+  background:var(--bg-elevated);
+  color:var(--text);
+  font-family:inherit;
+  font-size:14.5px;
+  margin:14px 0 10px;
+  outline:none;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.search:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(249,115,22,0.18);
+}
+.search::placeholder{color:#64748b}
+
+.tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:10px 0 14px;
+}
+.tab{
+  padding:7px 15px;
+  border:1px solid var(--border-strong);
+  background:var(--bg-elevated);
+  color:var(--muted);
+  border-radius:999px;
+  cursor:pointer;
+  font-family:inherit;
+  font-size:13.5px;
+  font-weight:700;
+  transition:all .16s ease;
+}
+.tab:hover{
+  color:var(--text);
+  background:var(--surface-hover);
+}
+.tab.active{
+  background:linear-gradient(135deg, var(--accent), var(--accent-hover));
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 6px 16px -6px rgba(249,115,22,0.7);
+}
+
+/* Repo Explorer */
+.explorer{
+  background:var(--bg-elevated);
+  border:1px solid var(--border-strong);
+  border-radius:14px;
+  overflow:hidden;
+  margin:14px 0 10px;
+}
+.explorer-head{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  padding:12px 16px;
+  background:rgba(9,13,19,0.72);
+  border-bottom:1px solid var(--border);
+  font-size:14px;
+}
+.crumb{
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--muted);
+  padding:4px 11px;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:700;
+  font-size:13px;
+  transition:all .15s ease;
+}
+.crumb:hover{
+  color:var(--text);
+  border-color:var(--border-strong);
+}
+.crumb.active{
+  background:var(--accent-soft);
+  color:#fdba74;
+  border-color:rgba(249,115,22,0.45);
+}
+.erow{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 16px;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;
+  transition:background .15s ease;
+}
+.erow:last-child{border-bottom:none}
+.erow:hover{background:var(--surface-hover)}
+.erow .n{flex:1;font-weight:700;font-size:14px;word-break:break-word}
+.erow .m{
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:2px 8px;
+  border-radius:6px;
+}
+.mini-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  background:var(--success);
+  color:#fff;
+  border:none;
+  padding:6px 13px;
+  border-radius:8px;
+  cursor:pointer;
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  transition:background .15s ease, transform .15s ease;
+}
+.mini-btn:hover{
+  background:var(--success-hover);
+  color:#fff;
+  text-decoration:none;
+  transform:translateY(-1px);
+}
+.preview{
+  padding:16px;
+  border-top:1px solid var(--border-strong);
+  background:rgba(9,13,19,0.55);
+  display:none;
+}
+.preview img{
+  max-width:100%;
+  border-radius:10px;
+  border:1px solid var(--border);
+  margin-top:8px;
+}
+
+/* Download Cards Grid */
+.dl-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:14px;
+  margin:14px 0;
+}
+@media(max-width:640px){
+  .dl-grid{grid-template-columns:1fr}
+  .card, .hero{padding:18px}
+}
+.dl-card{
+  background:var(--bg-elevated);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.dl-card:hover{
+  border-color:var(--border-strong);
+  transform:translateY(-2px);
+  box-shadow:0 12px 24px -14px rgba(0,0,0,0.75);
+}
+.dl-card img{
+  width:100%;
+  border-radius:10px;
+  max-height:165px;
+  object-fit:cover;
+  border:1px solid var(--border);
+}
+.dl-actions{
+  display:flex;
+  gap:8px;
+  margin-top:auto;
+  padding-top:6px;
+}
+.dl-actions a{
+  flex:1;
+  text-align:center;
+  padding:8px 10px;
+  border-radius:9px;
+  font-weight:700;
+  font-size:13.5px;
+  transition:all .16s ease;
+}
+.v{
+  background:transparent;
+  border:1px solid rgba(56,189,248,0.45);
+  color:var(--link);
+}
+.v:hover{
+  background:rgba(56,189,248,0.12);
+  color:#bae6fd;
+  text-decoration:none;
+}
+.d{
+  background:var(--success);
+  color:#fff;
+}
+.d:hover{
+  background:var(--success-hover);
+  color:#fff;
+  text-decoration:none;
+}
+
+/* Chapters Table */
+.table-wrap{
+  overflow-x:auto;
+  border:1px solid var(--border-strong);
+  border-radius:14px;
+  background:var(--bg-elevated);
+  margin-top:14px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin:0;
+}
+th,td{
+  padding:13px 16px;
+  text-align:right;
+  border-bottom:1px solid var(--border);
+  font-size:14px;
+}
+th{
+  background:rgba(249,115,22,0.14);
+  color:#fdba74;
+  font-weight:800;
+  white-space:nowrap;
+}
+tr:last-child td{border-bottom:none}
+tbody tr{
+  cursor:pointer;
+  transition:background .15s ease;
+}
+tbody tr:hover td{
+  background:var(--surface-hover);
+}
+
+/* Footer */
+.site-footer{
+  margin-top:28px;
+  padding:18px 22px;
+  border-radius:14px;
+  background:var(--bg-elevated);
+  border:1px solid var(--border);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  font-size:14px;
+  color:var(--muted);
+}
+.footer-links{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  font-weight:700;
+}
 </style>
 </head>
 <body>
-<h1>🦀 Rust بالعربية</h1>
-<p>تعلم Rust من الصفر حتى الاحتراف، بالعربية، بنفس الأسلوب: شرح قبل الكود، وكود بعد كل فقرة، وجدول أخطاء في الآخر.</p>
-<a class="btn" href="https://github.com/khalidaitSahall/rust/wiki">📖 افتح Wiki كاملة</a>
-<a class="btn" href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">🚀 ابدأ التثبيت</a>
-<div class="card"><h2>📖 الدروس</h2>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">🚀 البداية — التثبيت</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">📖 الأساسيات</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing">🧠 الملكية</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">🏗 Structs و Enums</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics">🎭 Traits و Generics</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling">⚠ إدارة الأخطاء</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Concurrency">⚡ Concurrency</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/FAQ">❓ FAQ</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Contributing">🤝 المساهمة</a></p>
+<header class="hero">
+  <span class="badge-pill">🦀 دليل برمجة الأنظمة الآمن والسريع</span>
+  <h1>🦀 Rust بالعربية</h1>
+  <p>تعلم Rust من الصفر حتى الاحتراف، بالعربية، بنفس الأسلوب: شرح قبل الكود، وكود بعد كل فقرة، وجدول أخطاء في الآخر.</p>
+  <div class="hero-actions">
+    <a class="btn" href="https://github.com/khalidaitSahall/rust/wiki">📖 افتح Wiki كاملة</a>
+    <a class="btn btn-secondary" href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">🚀 ابدأ التثبيت</a>
+  </div>
+</header>
+
+<div class="card">
+  <h2>📖 الدروس</h2>
+  <div class="lessons-grid">
+    <p class="lesson-item"><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">🚀 البداية — التثبيت</a></p>
+    <p class="lesson-item"><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">📖 الأساسيات</a></p>
+    <p class="lesson-item"><a href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing">🧠 الملكية</a></p>
+    <p class="lesson-item"><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">🏗 Structs و Enums</a></p>
+    <p class="lesson-item"><a href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics">🎭 Traits و Generics</a></p>
+    <p class="lesson-item"><a href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling">⚠ إدارة الأخطاء</a></p>
+    <p class="lesson-item"><a href="https://github.com/khalidaitSahall/rust/wiki/Concurrency">⚡ Concurrency</a></p>
+    <p class="lesson-item"><a href="https://github.com/khalidaitSahall/rust/wiki/FAQ">❓ FAQ</a></p>
+    <p class="lesson-item"><a href="https://github.com/khalidaitSahall/rust/wiki/Contributing">🤝 المساهمة</a></p>
+  </div>
 </div>
-<div class="card"><h2>🛠️ التثبيت السريع</h2><pre>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</pre></div>
-<p><a href="https://github.com/khalidaitSahall/rust">⭐ GitHub Repo</a> • <a href="https://github.com/khalidaitSahall/rust/wiki">Wiki</a></p>
+
+<div class="card">
+  <h2>🛠 التثبيت السريع</h2>
+  <pre>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</pre>
+</div>
+
+<!-- ===== DOWNLOAD + EXPLORER : نسخة مصلحة - ملف واحد فقط ===== -->
+<div class="card">
+  <h2>⬇ تحميل الملفات — PDF و DOCX و صور</h2>
+  <p>من هنا تقدر تشوف شنو كاين في Repo كامل، بحال إلا كتصفح الملفات، عاد تختار شنو تحمل.</p>
+
+  <div class="explorer">
+    <div class="explorer-head"><b>📁 تصفح ملفات Repo:</b><span id="crumbs" style="display:flex;flex-wrap:wrap;gap:6px;"></span><span id="explorerCount" style="margin-inline-start:auto;color:#8b949e;font-size:13px;"></span></div>
+    <div id="explorerList"></div>
+    <div class="preview" id="explorerPreview"></div>
+  </div>
+  <p style="color:#8b949e;font-size:14px;">💡 اضغط على مجلد 📁 باش تدخل ليه، اضغط على ملف باش تشوف معاينة ديالو، وضغط <b>⬇ تحميل</b> باش تحملو. اضغط على <b>🏠 الرئيسية</b> باش ترجع للبداية.</p>
+
+  <input class="search" id="dlSearch" placeholder="🔍 قلب على ملف... مثال: pdf, docx, kitab...">
+  <div class="tabs" id="dlTabs">
+    <button class="tab active" data-filter="all">📁 الكل</button>
+    <button class="tab" data-filter="pdf">📕 PDF</button>
+    <button class="tab" data-filter="docx">📘 DOCX</button>
+    <button class="tab" data-filter="image">🖼️ صور</button>
+    <button class="tab" data-filter="md">📄 Markdown</button>
+  </div>
+  <p id="dlStatus" style="color:#8b949e;">✅ الملفات متاحة للتحميل.</p>
+  <div class="dl-grid" id="dlGrid"></div>
+  <p id="dlNoResults" style="display:none;text-align:center;color:#8b949e;">لا توجد ملفات مطابقة لبحثك.</p>
+</div>
+
+<!-- ===== CHAPTERS ===== -->
+<div class="card">
+  <h2>📖 الفصول التعليمية</h2>
+  <p>العناوين هنا هي نفسها بالضبط عناوين صفحات Wiki. اضغط على أي سطر — فين ما ضغطتي — غادي يفتح ليك صفحة Wiki ديال داك الفصل.</p>
+  <div class="table-wrap">
+    <table><thead><tr><th>#</th><th>الفصل — نفس عنوان Wiki</th><th>الرابط</th><th>الحالة</th></tr></thead><tbody>
+      <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started"><td>01</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">🚀 البداية — كيف تثبّت Rust على Windows و Linux و Mac</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">📖 افتح في Wiki</a></td><td>✅</td></tr>
+      <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust"><td>02</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">📖 أساسيات Rust</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">📖 افتح في Wiki</a></td><td>✅</td></tr>
+      <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing"><td>03</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing">🧠 الملكية والاستعارة (Ownership and Borrowing)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing">📖 افتح في Wiki</a></td><td>✅</td></tr>
+      <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums"><td>04</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">🏗 Structs و Enums</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">📖 افتح في Wiki</a></td><td>✅</td></tr>
+      <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics"><td>05</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics">🎭 Traits و Generics</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics">📖 افتح في Wiki</a></td><td>✅</td></tr>
+      <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling"><td>06</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling">⚠ إدارة الأخطاء (Error Handling)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling">📖 افتح في Wiki</a></td><td>✅</td></tr>
+      <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Concurrency"><td>07</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Concurrency">⚡ Concurrency — التزامن في Rust</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Concurrency">📖 افتح في Wiki</a></td><td>✅</td></tr>
+      <tr data-href="https://github.com/khalidaitSahall/rust/wiki/FAQ"><td>08</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/FAQ">❓ الأسئلة الشائعة (FAQ)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/FAQ">📖 افتح في Wiki</a></td><td>✅</td></tr>
+      <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Contributing"><td>09</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Contributing">🤝 المساهمة (Contributing)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Contributing">📖 افتح في Wiki</a></td><td>✅</td></tr>
+      <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Home"><td>10</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Home">🏠 الرئيسية — كل الدروس</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Home">📖 افتح في Wiki</a></td><td>✅</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <span>🦀 مشروع Rust بالعربية — مصادر مفتوحة ومجانية</span>
+  <div class="footer-links">
+    <a href="https://github.com/khalidaitSahall/rust">⭐ GitHub Repo</a>
+    <span>•</span>
+    <a href="https://github.com/khalidaitSahall/rust/wiki">Wiki</a>
+  </div>
+</footer>
+
+<script>
+// ==== ملفات معروفة - كتبان فورا، بلا ما نتسناو API ====
+var treeFiles=[
+ {path:'Kitab-Rust-150-Final-V2.pdf',type:'blob'},
+ {path:'Rust-Book-V2-Clear-Examples.docx',type:'blob'},
+ {path:'Rust-RIP-Tutorial-Translated-Arabic.docx',type:'blob'},
+ {path:'Rust-RIP-Tutorial-Translated-Arabic.pdf',type:'blob'},
+ {path:'README.md',type:'blob'},
+ {path:'index.html',type:'blob'}
+];
+var currentPath='';
+var explorerList=document.getElementById('explorerList');
+var crumbsEl=document.getElementById('crumbs');
+var explorerCount=document.getElementById('explorerCount');
+var explorerPreview=document.getElementById('explorerPreview');
+function iconFor(item){
+ if(item.type==='tree') return '📁';
+ var n=item.path.toLowerCase();
+ if(n.endsWith('.pdf')) return '📕';
+ if(n.endsWith('.docx')||n.endsWith('.doc')) return '📘';
+ if(n.endsWith('.png')||n.endsWith('.jpg')||n.endsWith('.jpeg')||n.endsWith('.gif')||n.endsWith('.webp')||n.endsWith('.svg')) return '🖼️';
+ if(n.endsWith('.md')) return '📄';
+ if(n.endsWith('.html')) return '🌐';
+ if(n.endsWith('.rs')) return '🦀';
+ return '📄';
+}
+function childrenOf(path){
+ var prefix=path?path+'/':'';
+ var seen={};
+ treeFiles.forEach(function(f){
+  if(!f.path.startsWith(prefix)) return;
+  var rest=f.path.slice(prefix.length);
+  if(!rest) return;
+  var first=rest.split('/')[0];
+  var isFolder=rest.indexOf('/')!==-1;
+  var key=isFolder?prefix+first:f.path;
+  if(!seen[key]) seen[key]=isFolder?{path:prefix+first,type:'tree'}:f;
+ });
+ var arr=Object.keys(seen).map(function(k){return seen[k];});
+ arr.sort(function(a,b){return (a.type==='tree'?0:1)-(b.type==='tree'?0:1)||a.path.localeCompare(b.path);});
+ return arr;
+}
+function renderCrumbs(){
+ var parts=currentPath?currentPath.split('/'):[];
+ var html='<span class="crumb '+(currentPath===''?'active':'')+'" data-path="">🏠 الرئيسية</span>';
+ var acc='';
+ parts.forEach(function(part,i){
+  acc=acc?acc+'/'+part:part;
+  var p=acc;
+  html+='<span>›</span><span class="crumb '+(i===parts.length-1?'active':'')+'" data-path="'+p+'">'+part+'</span>';
+ });
+ crumbsEl.innerHTML=html;
+ crumbsEl.querySelectorAll('.crumb').forEach(function(c){c.addEventListener('click',function(){currentPath=c.getAttribute('data-path');explorerPreview.style.display='none';renderExplorer();});});
+}
+function renderExplorer(){
+ renderCrumbs();
+ var kids=childrenOf(currentPath);
+ explorerCount.textContent=kids.length+' عنصر';
+ if(kids.length===0){explorerList.innerHTML='<div style="padding:14px;color:#8b949e;">📂 هاد المجلد خاوي.</div>';return;}
+ explorerList.innerHTML='';
+ kids.forEach(function(item){
+  var row=document.createElement('div');
+  row.className='erow';
+  var isFolder=item.type==='tree';
+  row.innerHTML='<span>'+iconFor(item)+'</span><span class="n">'+item.path.split('/').pop()+'</span><span class="m">'+(isFolder?'مجلد':'ملف')+'</span>'+(isFolder?'<span>›</span>':'<button class="mini-btn">⬇ تحميل</button>');
+  row.addEventListener('click',function(){
+   if(isFolder){currentPath=item.path;explorerPreview.style.display='none';renderExplorer();}
+   else{showPreview(item);}
+  });
+  var btn=row.querySelector('.mini-btn');
+  if(btn) btn.addEventListener('click',function(e){e.stopPropagation();window.open('https://github.com/khalidaitSahall/rust/raw/main/'+encodeURIComponent(item.path),'_blank');});
+  explorerList.appendChild(row);
+ });
+}
+function showPreview(item){
+ var raw='https://github.com/khalidaitSahall/rust/raw/main/'+encodeURIComponent(item.path);
+ var view='https://github.com/khalidaitSahall/rust/blob/main/'+encodeURIComponent(item.path);
+ var n=item.path.toLowerCase();
+ var body='';
+ if(n.endsWith('.png')||n.endsWith('.jpg')||n.endsWith('.jpeg')||n.endsWith('.gif')||n.endsWith('.webp')||n.endsWith('.svg')) body='<img src="'+raw+'" alt="'+item.path+'">';
+ else if(n.endsWith('.pdf')) body='<p>📕 ملف PDF — <a href="'+raw+'" target="_blank">📖 فتح PDF في تاب جديد</a></p>';
+ else if(n.endsWith('.docx')||n.endsWith('.doc')) body='<p>📘 ملف Word — اضغط تحميل باش تفتحو في Word.</p>';
+ else if(n.endsWith('.md')||n.endsWith('.txt')||n.endsWith('.html')||n.endsWith('.rs')){
+  body='<p>⏳ جاري تحميل المعاينة...</p>';
+  explorerPreview.innerHTML='<b>👁 معاينة: '+item.path+'</b><div>'+body+'</div><div style="margin-top:8px;"><a class="mini-btn" href="'+raw+'" download>⬇ تحميل</a></div>';
+  explorerPreview.style.display='block';
+  fetch(raw).then(function(r){return r.text();}).then(function(txt){var esc=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').slice(0,3000);explorerPreview.innerHTML='<b>👁 معاينة: '+item.path+'</b><pre style="white-space:pre-wrap;">'+esc+'</pre><a class="mini-btn" href="'+raw+'" download>⬇ تحميل</a>';}).catch(function(){});
+  return;
+ } else body='<p>📄 ملف — اضغط تحميل.</p>';
+ explorerPreview.innerHTML='<b>👁 معاينة: '+item.path+'</b><div>'+body+'</div><div style="margin-top:8px;"><a class="mini-btn" href="'+raw+'" download>⬇ تحميل</a> <a href="'+view+'" target="_blank">👁 عرض في GitHub</a></div>';
+ explorerPreview.style.display='block';
+}
+// عرض فورا
+renderExplorer();
+// حاول تجيب القائمة الحقيقية، إلا فشل كيبقاو الملفات المعروفة
+fetch('https://api.github.com/repos/khalidaitSahall/rust/git/trees/main?recursive=1').then(function(r){return r.json();}).then(function(data){
+ if(data&&Array.isArray(data.tree)){
+  var seen={};treeFiles.forEach(function(f){seen[f.path]=1;});
+  data.tree.forEach(function(x){if((x.type==='blob'||x.type==='tree')&&!seen[x.path]){treeFiles.push({path:x.path,type:x.type});seen[x.path]=1;}});
+  renderExplorer();renderDl();
+ }
+}).catch(function(){});
+
+// ==== تحميل Grid ====
+var dlGrid=document.getElementById('dlGrid'),dlSearch=document.getElementById('dlSearch'),dlNoResults=document.getElementById('dlNoResults');
+var currentFilter='all';
+function ftype(name){var n=name.toLowerCase();if(n.endsWith('.pdf'))return 'pdf';if(n.endsWith('.docx')||n.endsWith('.doc'))return 'docx';if(n.endsWith('.png')||n.endsWith('.jpg')||n.endsWith('.jpeg')||n.endsWith('.gif')||n.endsWith('.webp')||n.endsWith('.svg'))return 'image';if(n.endsWith('.md'))return 'md';return 'other';}
+function ficon(t){if(t==='pdf')return '📕';if(t==='docx')return '📘';if(t==='image')return '🖼️';if(t==='md')return '📄';return '📁';}
+function renderDl(){
+ var q=(dlSearch.value||'').trim().toLowerCase();
+ var list=treeFiles.filter(function(f){return f.type==='blob';}).filter(function(f){
+  var tp=ftype(f.path);
+  if(currentFilter!=='all'&&tp!==currentFilter) return false;
+  if(q&&f.path.toLowerCase().indexOf(q)===-1) return false;
+  return true;
+ });
+ dlGrid.innerHTML='';
+ if(list.length===0){dlNoResults.style.display='block';return;}
+ dlNoResults.style.display='none';
+ list.forEach(function(f){
+  var raw='https://github.com/khalidaitSahall/rust/raw/main/'+encodeURIComponent(f.path);
+  var view='https://github.com/khalidaitSahall/rust/blob/main/'+encodeURIComponent(f.path);
+  var card=document.createElement('div');card.className='dl-card';
+  var prev=ftype(f.path)==='image'?'<img src="'+raw+'" loading="lazy" onerror="this.style.display=\'none\'">':'';
+  card.innerHTML=prev+'<div style="font-size:28px;">'+ficon(ftype(f.path))+'</div><div style="font-weight:700;word-break:break-word;">'+f.path+'</div><div style="color:#8b949e;font-size:13px;">'+ftype(f.path).toUpperCase()+'</div><div class="dl-actions"><a class="v" href="'+view+'" target="_blank">👁 عرض</a><a class="d" href="'+raw+'" download>⬇ تحميل</a></div>';
+  dlGrid.appendChild(card);
+ });
+}
+document.querySelectorAll('#dlTabs .tab').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('#dlTabs .tab').forEach(function(x){x.classList.remove('active');});b.classList.add('active');currentFilter=b.getAttribute('data-filter');renderDl();});});
+dlSearch.addEventListener('input',renderDl);
+renderDl();
+
+// ==== الفصول: السطر كامل كليكابل ====
+document.querySelectorAll('tbody tr[data-href]').forEach(function(row){
+ row.addEventListener('click',function(e){if(e.target.closest('a')) return;window.open(row.getAttribute('data-href'),'_blank');});
+});
+</script>
 </body>
 </html>
-  <!-- ===== DOWNLOAD ALL FILES ===== -->
-  <section id="download">
-    <h2>⬇ تحميل الملفات — PDF و DOCX و صور</h2>
-    <p>من هنا تقدر تشوف شنو كاين في Repo كامل، بحال إلا كتصفح الملفات، عاد تختار شنو تحمل. تصفح المجلدات، اضغط على أي ملف باش تشوفو، وضغط تحميل باش تحملو.</p>
 
-    <!-- ===== مستعرض الملفات — بحال GitHub ===== -->
-    <div class="explorer" id="explorer">
-      <div class="explorer-head">
-        <b>📁 تصفح ملفات Repo:</b>
-        <span id="crumbs" style="display:flex;flex-wrap:wrap;gap:0.5rem;"></span>
-        <span id="explorerCount" style="margin-inline-start:auto;color:var(--text-muted);font-size:0.9rem;"></span>
-      </div>
-      <div class="explorer-list" id="explorerList">
-        <div style="padding:1rem;color:var(--text-muted);">⏳ جاري تحميل شجرة الملفات...</div>
-      </div>
-      <div class="explorer-preview" id="explorerPreview"></div>
-    </div>
-    <p style="color:var(--text-muted);font-size:0.9rem;">💡 كيفاش تستعمل: اضغط على مجلد 📁 باش تدخل ليه، اضغط على ملف باش تشوف معاينة ديالو، وضغط <b>⬇ تحميل</b> باش تحملو. اضغط على <b>🏠 الرئيسية</b> باش ترجع للبداية.</p>
-
-    <input type="text" class="search-box" id="dlSearch" placeholder="🔍 قلب على ملف... مثال: pdf, docx, rust, kitab...">
-    <div class="download-tabs" id="dlTabs">
-      <button class="tab-btn active" data-filter="all">📁 الكل</button>
-      <button class="tab-btn" data-filter="pdf">📕 PDF</button>
-      <button class="tab-btn" data-filter="docx">📘 DOCX</button>
-      <button class="tab-btn" data-filter="image">🖼️ صور</button>
-      <button class="tab-btn" data-filter="md">📄 Markdown</button>
-    </div>
-    <p id="dlStatus" style="color:var(--text-muted);">⏳ جاري تحميل قائمة الملفات من GitHub...</p>
-    <div class="dl-grid" id="dlGrid"></div>
-    <p class="no-results" id="dlNoResults">لا توجد ملفات مطابقة لبحثك.</p>
-    <p style="margin-top:1rem;">
-      🔗 <a href="https://github.com/khalidaitSahall/rust" target="_blank" rel="noopener" style="color:var(--rust-orange); font-weight:700;">عرض جميع الملفات على GitHub</a>
-      • 📖 <a href="https://github.com/khalidaitSahall/rust/wiki" target="_blank" rel="noopener" style="color:var(--rust-orange); font-weight:700;">Wiki</a>
-    </p>
-  </section>
-
-  <section id="chapters">
-    <h2>📖 الفصول التعليمية</h2>
-    <p>هنا كاينين جميع فصول Wiki. العناوين هنا هي نفسها بالضبط عناوين صفحات Wiki. اضغط على أي سطر — فين ما ضغطتي — غادي يفتح ليك صفحة Wiki ديال داك الفصل.</p>
-    <table class="chapters">
-      <thead><tr><th>#</th><th>الفصل — نفس عنوان Wiki</th><th>الرابط</th><th>الحالة</th></tr></thead>
-      <tbody>
-        <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started" data-wiki="Getting-Started" tabindex="0" role="link" aria-label="افتح البداية في Wiki"><td>01</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">🚀 البداية — كيف تثبّت Rust على Windows و Linux و Mac</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">📖 افتح في Wiki</a></td><td class="status">✅</td></tr>
-        <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust" data-wiki="Asasiyat-Rust" tabindex="0" role="link" aria-label="افتح أساسيات Rust في Wiki"><td>02</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">📖 أساسيات Rust</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">📖 افتح في Wiki</a></td><td class="status">✅</td></tr>
-        <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing" data-wiki="Ownership-and-Borrowing" tabindex="0" role="link" aria-label="افتح الملكية في Wiki"><td>03</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing">🧠 الملكية والاستعارة (Ownership and Borrowing)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing">📖 افتح في Wiki</a></td><td class="status">✅</td></tr>
-        <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums" data-wiki="Structs-and-Enums" tabindex="0" role="link" aria-label="افتح Structs في Wiki"><td>04</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">🏗 Structs و Enums</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">📖 افتح في Wiki</a></td><td class="status">✅</td></tr>
-        <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics" data-wiki="Traits-and-Generics" tabindex="0" role="link" aria-label="افتح Traits في Wiki"><td>05</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics">🎭 Traits و Generics</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics">📖 افتح في Wiki</a></td><td class="status">✅</td></tr>
-        <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling" data-wiki="Error-Handling" tabindex="0" role="link" aria-label="افتح إدارة الأخطاء في Wiki"><td>06</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling">⚠ إدارة الأخطاء (Error Handling)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling">📖 افتح في Wiki</a></td><td class="status">✅</td></tr>
-        <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Concurrency" data-wiki="Concurrency" tabindex="0" role="link" aria-label="افتح Concurrency في Wiki"><td>07</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Concurrency">⚡ Concurrency — التزامن في Rust</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Concurrency">📖 افتح في Wiki</a></td><td class="status">✅</td></tr>
-        <tr data-href="https://github.com/khalidaitSahall/rust/wiki/FAQ" data-wiki="FAQ" tabindex="0" role="link" aria-label="افتح FAQ في Wiki"><td>08</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/FAQ">❓ الأسئلة الشائعة (FAQ)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/FAQ">📖 افتح في Wiki</a></td><td class="status">✅</td></tr>
-        <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Contributing" data-wiki="Contributing" tabindex="0" role="link" aria-label="افتح المساهمة في Wiki"><td>09</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Contributing">🤝 المساهمة (Contributing)</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Contributing">📖 افتح في Wiki</a></td><td class="status">✅</td></tr>
-        <tr data-href="https://github.com/khalidaitSahall/rust/wiki/Home" data-wiki="Home" tabindex="0" role="link" aria-label="افتح الرئيسية في Wiki"><td>10</td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Home">🏠 الرئيسية — كل الدروس</a></td><td><a href="https://github.com/khalidaitSahall/rust/wiki/Home">📖 افتح في Wiki</a></td><td class="status">✅</td></tr>
-      </tbody>
-    </table>
-    <p style="margin-top:1rem; color:var(--text-muted);">✅ = موجود في Wiki | السطر كامل كليكابل — ضغط على الرقم ولا العنوان ولا ✅ كيديك لـ Wiki</p>
-  </section>tml>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rust بالعربية</title>
-<style>
-body{font-family:system-ui;max-width:800px;margin:40px auto;padding:20px;line-height:1.8;background:#0d1117;color:#e6edf3}
-a{color:#58a6ff;text-decoration:none}a:hover{text-decoration:underline}
-.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin:12px 0}
-.btn{display:inline-block;background:#238636;color:white;padding:12px 20px;border-radius:8px;margin:6px}
-h1{font-size:32px} h2{margin-top:30px}
-</style>
-</head>
-<body>
-<h1>🦀 Rust بالعربية</h1>
-<p>تعلم Rust من الصفر حتى الاحتراف، بالعربية، بنفس الأسلوب: شرح قبل الكود، وكود بعد كل فقرة، وجدول أخطاء في الآخر.</p>
-<a class="btn" href="https://github.com/khalidaitSahall/rust/wiki">📖 افتح Wiki كاملة</a>
-<a class="btn" href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">🚀 ابدأ التثبيت</a>
-<div class="card"><h2>📖 الدروس</h2>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Getting-Started">🚀 البداية — التثبيت</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Asasiyat-Rust">📖 الأساسيات</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Ownership-and-Borrowing">🧠 الملكية</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Structs-and-Enums">🏗 Structs و Enums</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Traits-and-Generics">🎭 Traits و Generics</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Error-Handling">⚠ إدارة الأخطاء</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Concurrency">⚡ Concurrency</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/FAQ">❓ FAQ</a></p>
-<p><a href="https://github.com/khalidaitSahall/rust/wiki/Contributing">🤝 المساهمة</a></p>
-</div>
-<div class="card"><h2>🛠️ التثبيت السريع</h2><pre>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</pre></div>
-<p><a href="https://github.com/khalidaitSahall/rust">⭐ GitHub Repo</a> • <a href="https://github.com/khalidaitSahall/rust/wiki">Wiki</a></p>
-</body>
-</html>
+```
