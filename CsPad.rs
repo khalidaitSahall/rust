@@ -155,6 +155,7 @@ fn load_page(idx: usize) {
         set_text(H_MAIN, &text);
         IS_LOADING = false;
         LAST_FIND = 0;
+        LAST_FIND_BYTE = PAGE_STARTS[idx];
         update_head();
         update_page_label();
         InvalidateRect(GetParent(H_MAIN), null_mut(), 1);
@@ -203,6 +204,8 @@ fn save_current_page() {
         let mut new_idx = idx;
         if new_idx >= PAGE_STARTS.len() && !PAGE_STARTS.is_empty() { new_idx = PAGE_STARTS.len() - 1; }
         PAGE_INDEX = new_idx;
+        LAST_FIND = 0;
+        LAST_FIND_BYTE = PAGE_STARTS[new_idx];
         update_page_label();
         update_head();
     }
@@ -246,13 +249,16 @@ fn find_in_file_range(path: &Path, needle: &Vec<u8>, from: u64, to: u64) -> Opti
 fn do_global_find(needle_str: &str) {
     unsafe {
         let path = match CURRENT_PATH.clone() { Some(p) => p, None => {
+            // fichier jdid, 9lb gher f chacha mn lwl
             let text = get_text(H_MAIN);
-            let start = LAST_FIND;
-            if let Some(pos) = text[start..].find(needle_str).map(|i| i + start).or_else(|| text.find(needle_str)) {
+            if let Some(pos) = text.find(needle_str) {
                 let end = pos + needle_str.len();
                 SendMessageW(H_MAIN, EM_SETSEL as u32, pos as WPARAM, end as LPARAM);
                 SetFocus(H_MAIN);
                 LAST_FIND = end;
+                if LAST_FIND >= text.len() { LAST_FIND = 0; }
+            } else {
+                set_text(H_HEAD_CODE, &format!("code  |  NOT FOUND: {}", needle_str));
             }
             return;
         }};
@@ -273,6 +279,8 @@ fn do_global_find(needle_str: &str) {
         }
         if page_idx != PAGE_INDEX {
             load_page(page_idx);
+            // load_page kayrjj3 LAST_FIND_BYTE l bdaya dyal page, n3awd n7to
+            LAST_FIND_BYTE = off + needle.len() as u64;
         }
         let page_text = get_text(H_MAIN);
         let page_start = PAGE_STARTS[page_idx];
@@ -288,8 +296,64 @@ fn do_global_find(needle_str: &str) {
         } else {
             SendMessageW(H_MAIN, EM_SETSEL as u32, char_pos as WPARAM, (char_pos + needle_str.len()) as LPARAM);
             SetFocus(H_MAIN);
+            LAST_FIND = char_pos + needle_str.len();
         }
         update_head();
+    }
+}
+
+// FIX: find lwl f chacha, 3ad f fichier
+fn do_find() {
+    unsafe {
+        let needle = get_text(H_SEARCH);
+        if needle.trim().is_empty() { return; }
+        let needle = needle.trim().to_string();
+        let text = get_text(H_MAIN);
+        if text.is_empty() {
+            // chacha khawya, 9lb f fichier
+            do_global_find(&needle);
+            return;
+        }
+        // FIX: ila LAST_FIND kbr mn text, rj3o l 0, bax ma yfoutch text
+        if LAST_FIND > text.len() { LAST_FIND = 0; }
+        // 1) 9lb mn fin wslna f had page
+        if let Some(pos) = text[LAST_FIND..].find(&needle).map(|i| i + LAST_FIND) {
+            let end = pos + needle.len();
+            SendMessageW(H_MAIN, EM_SETSEL as u32, pos as WPARAM, end as LPARAM);
+            SetFocus(H_MAIN);
+            LAST_FIND = end;
+            let byte_pos = text[..pos].as_bytes().len() as u64;
+            if !PAGE_STARTS.is_empty() {
+                LAST_FIND_BYTE = PAGE_STARTS[PAGE_INDEX] + byte_pos + needle.len() as u64;
+            }
+            SendMessageW(H_MAIN, EM_SCROLLCARET as u32, 0, 0);
+            update_head();
+            return;
+        }
+        // 2) 9lb mn lwl dyal had page (wrap f nafs page)
+        if let Some(pos) = text.find(&needle) {
+            let end = pos + needle.len();
+            SendMessageW(H_MAIN, EM_SETSEL as u32, pos as WPARAM, end as LPARAM);
+            SetFocus(H_MAIN);
+            LAST_FIND = end;
+            let byte_pos = text[..pos].as_bytes().len() as u64;
+            if !PAGE_STARTS.is_empty() {
+                LAST_FIND_BYTE = PAGE_STARTS[PAGE_INDEX] + byte_pos + needle.len() as u64;
+            }
+            SendMessageW(H_MAIN, EM_SCROLLCARET as u32, 0, 0);
+            update_head();
+            return;
+        }
+        // 3) ma l9inach f had page, 9lb f ga3 fichier (pages akhrin)
+        if CURRENT_PATH.is_some() {
+            let page_end = if PAGE_INDEX + 1 < PAGE_STARTS.len() { PAGE_STARTS[PAGE_INDEX + 1] } else { FILE_SIZE };
+            LAST_FIND_BYTE = page_end;
+            do_global_find(&needle);
+        } else {
+            // fichier jdid, ma kaynch f pages akhrin
+            LAST_FIND = 0;
+            set_text(H_HEAD_CODE, &format!("code  |  NOT FOUND: {}", needle));
+        }
     }
 }
 
@@ -414,8 +478,17 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: UINT, wparam: WPARAM, lparam
         WM_COMMAND => {
             let id = LOWORD(wparam as DWORD) as i32;
             let notif = HIWORD(wparam as DWORD) as u32;
+            // FIX: mnin tktb f search, rj3 find l lwl
+            if lparam as HWND == H_SEARCH && notif == EN_CHANGE as u32 {
+                LAST_FIND = 0;
+                LAST_FIND_BYTE = 0;
+                return 0;
+            }
             if lparam as HWND == H_MAIN && notif == EN_CHANGE as u32 {
                 if !IS_LOADING {
+                    // FIX: mnin tktb text jdid, find kayrja3 l lwl, bax ma yfoutch text
+                    // walakin ma kanrjj3ohch f kol 7arf ila kan find deja khdam? kanrjj3oh gher ila text t9sr
+                    // bsata: kanb9aw LAST_FIND kima hwa, w do_find kayclampih
                     let mut rr = RECT { left: LEFT, top: TOP, right: LEFT + LINE_W, bottom: 10000 };
                     InvalidateRect(hwnd, &mut rr, 1);
                 }
@@ -435,6 +508,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: UINT, wparam: WPARAM, lparam
                         scan_pages(&p);
                         PAGE_INDEX = 0;
                         LAST_FIND_BYTE = 0;
+                        LAST_FIND = 0;
                         load_page(0);
                     }
                 }
@@ -448,25 +522,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: UINT, wparam: WPARAM, lparam
                         if n >= 1 { goto_page(n); }
                     }
                 }
-                ID_FIND => {
-                    let needle = get_text(H_SEARCH);
-                    if needle.is_empty() { return 0; }
-                    let text = get_text(H_MAIN);
-                    let start = LAST_FIND;
-                    if let Some(pos) = text[start..].find(&needle).map(|i| i + start) {
-                        let end = pos + needle.len();
-                        SendMessageW(H_MAIN, EM_SETSEL as u32, pos as WPARAM, end as LPARAM);
-                        SetFocus(H_MAIN);
-                        LAST_FIND = end;
-                        let byte_pos = text[..pos].as_bytes().len() as u64;
-                        LAST_FIND_BYTE = PAGE_STARTS[PAGE_INDEX] + byte_pos + needle.len() as u64;
-                        SendMessageW(H_MAIN, EM_SCROLLCARET as u32, 0, 0);
-                    } else {
-                        let page_end = if PAGE_INDEX + 1 < PAGE_STARTS.len() { PAGE_STARTS[PAGE_INDEX + 1] } else { FILE_SIZE };
-                        LAST_FIND_BYTE = page_end;
-                        do_global_find(&needle);
-                    }
-                }
+                ID_FIND => { do_find(); }
                 ID_SELECT_ALL => {
                     if GetFocus() == H_SEARCH { SendMessageW(H_SEARCH, EM_SETSEL as u32, 0, -1); }
                     else if GetFocus() == H_GOTO_BOX { SendMessageW(H_GOTO_BOX, EM_SETSEL as u32, 0, -1); }
