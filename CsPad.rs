@@ -43,9 +43,13 @@ const ID_COPY: i32 = 32;
 const ID_PASTE: i32 = 33;
 const ID_UNDO: i32 = 34;
 const ID_REDO: i32 = 35;
+const ID_TAB0: i32 = 40;
+const ID_TAB1: i32 = 41;
+const ID_TAB2: i32 = 42;
+const ID_TAB3: i32 = 43;
 const LINE_W: i32 = 90;
 const LEFT: i32 = 10;
-const TOP: i32 = 75;
+const TOP: i32 = 105;
 const TIMER_AUTOSAVE: usize = 1;
 
 static mut H_MAIN: HWND = null_mut();
@@ -71,6 +75,11 @@ static mut IGNORE_CHANGE: bool = false;
 static mut UNDO_STACK: Vec<String> = Vec::new();
 static mut REDO_STACK: Vec<String> = Vec::new();
 static mut LAST_SAVED_TEXT: String = String::new();
+// TABS: 4 tabs like browser, each has own text + path
+static mut CURRENT_TAB: usize = 0;
+static mut TAB_TEXTS: [String; 4] = [String::new(), String::new(), String::new(), String::new()];
+static mut TAB_PATHS: [Option<PathBuf>; 4] = [None, None, None, None];
+static mut H_TABS: [HWND; 4] = [null_mut(), null_mut(), null_mut(), null_mut()];
 
 fn to_wide(s: &str) -> Vec<u16> { OsStr::new(s).encode_wide().chain(once(0)).collect() }
 fn get_text(hwnd: HWND) -> String {
@@ -101,6 +110,43 @@ fn set_titlebar_dark(hwnd: HWND, dark: bool) {
         DwmSetWindowAttribute(hwnd, attr, &mut val as *mut i32 as *mut winapi::ctypes::c_void, std::mem::size_of::<i32>() as u32);
     }
 }
+
+fn tab_name(i: usize) -> String {
+    unsafe {
+        if let Some(p) = &TAB_PATHS[i] {
+            p.file_name().map(|x| x.to_string_lossy().to_string()).unwrap_or("untitled".to_string())
+        } else { "untitled".to_string() }
+    }
+}
+fn update_tabs() {
+    unsafe {
+        for i in 0..4 {
+            if H_TABS[i].is_null() { continue; }
+            let mark = if i == CURRENT_TAB { "● " } else { "" };
+            let label = format!("{}{}: {}", mark, i + 1, tab_name(i));
+            set_text(H_TABS[i], &label);
+        }
+    }
+}
+fn switch_tab(new_tab: usize) {
+    unsafe {
+        if new_tab >= 4 || new_tab == CURRENT_TAB { return; }
+        // Save current tab text + path
+        TAB_TEXTS[CURRENT_TAB] = get_text(H_MAIN);
+        TAB_PATHS[CURRENT_TAB] = CURRENT_PATH.clone();
+        // Load new tab
+        CURRENT_TAB = new_tab;
+        CURRENT_PATH = TAB_PATHS[CURRENT_TAB].clone();
+        LAST_FIND = 0;
+        IGNORE_CHANGE = true;
+        set_text(H_MAIN, &TAB_TEXTS[CURRENT_TAB].clone());
+        IGNORE_CHANGE = false;
+        LAST_SAVED_TEXT = TAB_TEXTS[CURRENT_TAB].clone();
+        UNDO_STACK.clear(); REDO_STACK.clear();
+        update_tabs(); update_head(); update_status();
+        InvalidateRect(H_PARENT, null_mut(), 1);
+    }
+}
 fn update_head() {
     unsafe {
         let (path, name) = match &CURRENT_PATH {
@@ -108,6 +154,7 @@ fn update_head() {
             None => ("untitled".to_string(), "untitled".to_string()),
         };
         set_text(H_HEAD_CODE, &format!("code  |  {}  |  {}", name, path));
+        update_tabs();
     }
 }
 fn update_status() {
@@ -129,7 +176,7 @@ fn update_status() {
 fn push_undo(text: &str) {
     unsafe {
         if text == LAST_SAVED_TEXT { return; }
-        if UNDO_STACK.len() > 100 { UNDO_STACK.remove(0); }
+        if UNDO_STACK.len() > 50 { UNDO_STACK.remove(0); }
         UNDO_STACK.push(LAST_SAVED_TEXT.clone());
         REDO_STACK.clear();
         LAST_SAVED_TEXT = text.to_string();
@@ -162,6 +209,8 @@ fn rebuild_editor() {
         let style: DWORD = if WRAP_ON { WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL } else { WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | ES_AUTOHSCROLL };
         H_MAIN = CreateWindowExW(WS_EX_CLIENTEDGE, edit_class.as_ptr(), null(), style, LEFT + LINE_W + 5, TOP, w.max(100), h.max(100), H_PARENT, ID_MAIN as HMENU, hinst, null_mut());
         SendMessageW(H_MAIN, WM_SETFONT, H_FONT as WPARAM, 1);
+        // REAL EDITOR: remove 30000-char Windows limit, allow 100M chars (large files)
+        SendMessageW(H_MAIN, 0x00C5, 100_000_000 as WPARAM, 0);
         IGNORE_CHANGE = true; set_text(H_MAIN, &text); IGNORE_CHANGE = false;
         SetFocus(H_MAIN); LAST_FIND = 0;
         InvalidateRect(H_PARENT, null_mut(), 1); update_status();
@@ -283,7 +332,7 @@ fn do_save_as(hwnd: HWND) {
         ofn.hwndOwner = hwnd; ofn.lpstrFile = file.as_mut_ptr(); ofn.nMaxFile = 1024; ofn.lpstrFilter = filter.as_ptr(); ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST;
         if GetSaveFileNameW(&mut ofn) != 0 {
             let path_str = String::from_utf16_lossy(&file[..file.iter().position(|&c| c == 0).unwrap_or(0)]);
-            let _ = fs::write(&path_str, text); CURRENT_PATH = Some(PathBuf::from(&path_str));
+            let _ = fs::write(&path_str, text); CURRENT_PATH = Some(PathBuf::from(&path_str)); TAB_PATHS[CURRENT_TAB] = CURRENT_PATH.clone();
             let _ = fs::remove_file(autosave_path()); update_head(); update_status();
         }
     }
@@ -293,9 +342,9 @@ fn open_file_path(hwnd: HWND, path_str: &str) {
         // read_to_string fails on non-UTF8 -> use lossy bytes so content ALWAYS shows
         let bytes = fs::read(path_str).unwrap_or_default();
         let text = String::from_utf8_lossy(&bytes).to_string();
-        CURRENT_PATH = Some(PathBuf::from(path_str)); LAST_FIND = 0;
+        CURRENT_PATH = Some(PathBuf::from(path_str)); TAB_PATHS[CURRENT_TAB] = CURRENT_PATH.clone(); LAST_FIND = 0;
         IGNORE_CHANGE = true; set_text(H_MAIN, &text); IGNORE_CHANGE = false;
-        LAST_SAVED_TEXT = text;
+        LAST_SAVED_TEXT = text.clone(); TAB_TEXTS[CURRENT_TAB] = text;
         UNDO_STACK.clear(); REDO_STACK.clear();
         update_head(); update_status(); InvalidateRect(hwnd, null_mut(), 1);
     }
@@ -328,15 +377,18 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: UINT, wparam: WPARAM, lparam
             btn(ID_ZOOM_RESET, "100%", 915, 45);
             btn(ID_ZOOM_IN, "+", 965, 25);
             let static_class = to_wide("STATIC");
-            CreateWindowExW(WS_EX_CLIENTEDGE, static_class.as_ptr(), to_wide("line").as_ptr(), WS_CHILD | WS_VISIBLE | SS_CENTER, LEFT, 48, LINE_W, 20, hwnd, ID_HEAD_LINE as HMENU, hinst, null_mut());
-            H_HEAD_CODE = CreateWindowExW(WS_EX_CLIENTEDGE, static_class.as_ptr(), to_wide("code  |  untitled").as_ptr(), WS_CHILD | WS_VISIBLE, LEFT + LINE_W + 5, 48, 850, 20, hwnd, ID_HEAD_CODE as HMENU, hinst, null_mut());
+            // Tab bar at y=48 - 4 tabs like browser
+            for i in 0..4 { let tt = to_wide(&format!("{}: untitled", i + 1)); H_TABS[i] = CreateWindowExW(0, btn_class.as_ptr(), tt.as_ptr(), WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 10 + (i as i32 * 165), 48, 155, 24, hwnd, (ID_TAB0 + i as i32) as HMENU, hinst, null_mut()); }
+            CreateWindowExW(WS_EX_CLIENTEDGE, static_class.as_ptr(), to_wide("line").as_ptr(), WS_CHILD | WS_VISIBLE | SS_CENTER, LEFT, 78, LINE_W, 20, hwnd, ID_HEAD_LINE as HMENU, hinst, null_mut());
+            H_HEAD_CODE = CreateWindowExW(WS_EX_CLIENTEDGE, static_class.as_ptr(), to_wide("code  |  untitled").as_ptr(), WS_CHILD | WS_VISIBLE, LEFT + LINE_W + 5, 78, 850, 20, hwnd, ID_HEAD_CODE as HMENU, hinst, null_mut());
             H_MAIN = CreateWindowExW(WS_EX_CLIENTEDGE, edit_class.as_ptr(), null(), WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL, LEFT + LINE_W + 5, TOP, 850, 480, hwnd, ID_MAIN as HMENU, hinst, null_mut());
+            SendMessageW(H_MAIN, 0x00C5, 100_000_000 as WPARAM, 0); // EM_SETLIMITTEXT: 100M chars, no 490-line limit
             H_STATUS = CreateWindowExW(WS_EX_CLIENTEDGE, static_class.as_ptr(), to_wide("  Line: 1  |  Col: 1").as_ptr(), WS_CHILD | WS_VISIBLE, LEFT, 575, 950, 22, hwnd, ID_STATUS as HMENU, hinst, null_mut());
             for h in [H_MAIN, H_SEARCH, H_REPLACE_BOX, H_HEAD_CODE, H_STATUS] { if !h.is_null() { SendMessageW(h, WM_SETFONT, H_FONT as WPARAM, 1); } }
             DragAcceptFiles(hwnd, 1);
             SetTimer(hwnd, TIMER_AUTOSAVE, 30000, None);
             set_titlebar_dark(hwnd, DARK_ON);
-            update_head(); update_status(); 0
+            update_head(); update_status(); update_tabs(); 0
         }
         WM_CTLCOLOREDIT => {
             let hdc = wparam as HDC; let ctl = lparam as HWND;
@@ -394,7 +446,11 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: UINT, wparam: WPARAM, lparam
                 ID_OPEN => { let mut file = vec![0u16; 1024]; let filter = to_wide("All Files\0*.*\0Text\0*.txt\0Rust\0*.rs\0"); let mut ofn: OPENFILENAMEW = std::mem::zeroed(); ofn.lStructSize = std::mem::size_of::<OPENFILENAMEW>() as DWORD; ofn.hwndOwner = hwnd; ofn.lpstrFile = file.as_mut_ptr(); ofn.nMaxFile = 1024; ofn.lpstrFilter = filter.as_ptr(); ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST; if GetOpenFileNameW(&mut ofn) != 0 { let path_str = String::from_utf16_lossy(&file[..file.iter().position(|&c| c == 0).unwrap_or(0)]); open_file_path(hwnd, &path_str); } }
                 ID_SAVE => { do_save(hwnd); }
                 ID_SAVEAS => { do_save_as(hwnd); }
-                ID_NEW => { IGNORE_CHANGE = true; set_text(H_MAIN, ""); IGNORE_CHANGE = false; LAST_FIND = 0; CURRENT_PATH = None; LAST_SAVED_TEXT.clear(); UNDO_STACK.clear(); REDO_STACK.clear(); InvalidateRect(hwnd, null_mut(), 1); update_head(); update_status(); }
+                ID_TAB0 => { switch_tab(0); }
+                ID_TAB1 => { switch_tab(1); }
+                ID_TAB2 => { switch_tab(2); }
+                ID_TAB3 => { switch_tab(3); }
+                ID_NEW => { IGNORE_CHANGE = true; set_text(H_MAIN, ""); IGNORE_CHANGE = false; LAST_FIND = 0; CURRENT_PATH = None; TAB_PATHS[CURRENT_TAB] = None; TAB_TEXTS[CURRENT_TAB] = String::new(); LAST_SAVED_TEXT.clear(); UNDO_STACK.clear(); REDO_STACK.clear(); InvalidateRect(hwnd, null_mut(), 1); update_head(); update_status(); }
                 ID_FIND => { do_find(); }
                 ID_REPLACE => { do_replace(); }
                 ID_REPLACE_ALL => { do_replace_all(); }
@@ -417,7 +473,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: UINT, wparam: WPARAM, lparam
             } 0
         }
         WM_VSCROLL | WM_MOUSEWHEEL | WM_KEYUP | WM_LBUTTONUP => { let mut rr = RECT { left: LEFT, top: TOP, right: LEFT + LINE_W, bottom: 10000 }; InvalidateRect(hwnd, &mut rr, 1); update_status(); DefWindowProcW(hwnd, msg, wparam, lparam) }
-        WM_SIZE => { let w = LOWORD(lparam as DWORD) as i32; let h = HIWORD(lparam as DWORD) as i32; if !H_HEAD_CODE.is_null() { MoveWindow(H_HEAD_CODE, LEFT + LINE_W + 5, 48, w - LINE_W - 25, 20, 1); } if !H_MAIN.is_null() { MoveWindow(H_MAIN, LEFT + LINE_W + 5, TOP, w - LINE_W - 25, h - 110, 1); } if !H_STATUS.is_null() { MoveWindow(H_STATUS, LEFT, h - 30, w - 20, 22, 1); } InvalidateRect(hwnd, null_mut(), 1); 0 }
+        WM_SIZE => { let w = LOWORD(lparam as DWORD) as i32; let h = HIWORD(lparam as DWORD) as i32; if !H_HEAD_CODE.is_null() { MoveWindow(H_HEAD_CODE, LEFT + LINE_W + 5, 78, w - LINE_W - 25, 20, 1); } if !H_MAIN.is_null() { MoveWindow(H_MAIN, LEFT + LINE_W + 5, TOP, w - LINE_W - 25, h - 110, 1); } if !H_STATUS.is_null() { MoveWindow(H_STATUS, LEFT, h - 30, w - 20, 22, 1); } InvalidateRect(hwnd, null_mut(), 1); 0 }
         WM_DESTROY => { KillTimer(hwnd, TIMER_AUTOSAVE); PostQuitMessage(0); 0 }
         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
     }
@@ -428,7 +484,7 @@ fn main() {
         let class_name = to_wide("CsPad32");
         let wc = WNDCLASSW { style: CS_HREDRAW | CS_VREDRAW, lpfnWndProc: Some(wnd_proc), cbClsExtra: 0, cbWndExtra: 0, hInstance: hinst, hIcon: LoadIconW(hinst, 1 as *const u16), hCursor: LoadCursorW(null_mut(), IDC_ARROW), hbrBackground: (COLOR_WINDOW + 1) as HBRUSH, lpszMenuName: null(), lpszClassName: class_name.as_ptr() };
         RegisterClassW(&wc);
-        let hwnd = CreateWindowExW(0, class_name.as_ptr(), to_wide("CsPad 3.2").as_ptr(), WS_OVERLAPPEDWINDOW | WS_VISIBLE, 200, 40, 1080, 640, null_mut(), null_mut(), hinst, null_mut());
+        let hwnd = CreateWindowExW(0, class_name.as_ptr(), to_wide("CsPad 4.1 - Real Editor").as_ptr(), WS_OVERLAPPEDWINDOW | WS_VISIBLE, 200, 40, 1080, 640, null_mut(), null_mut(), hinst, null_mut());
         let mut accels = [
             ACCEL { fVirt: (FCONTROL | FVIRTKEY) as BYTE, key: 'A' as WORD, cmd: ID_SELECT_ALL as WORD },
             ACCEL { fVirt: (FCONTROL | FVIRTKEY) as BYTE, key: 'S' as WORD, cmd: ID_SAVE as WORD },
