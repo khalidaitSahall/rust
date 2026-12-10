@@ -29,12 +29,13 @@ const ID_UNDO: i32 = 21;
 const ID_PREV: i32 = 22;
 const ID_NEXT: i32 = 23;
 const ID_PAGE: i32 = 24;
+const ID_GOTO: i32 = 25;
+const ID_GOTO_BOX: i32 = 26;
 
 const LINE_W: i32 = 90;
 const LEFT: i32 = 10;
 const TOP: i32 = 75;
 const MAX_TEXT: usize = 2147483646;
-// 20000 stor f page = ~1MB, khfif 3la ay PC
 const PAGE_LINES: usize = 20000;
 
 static mut H_MAIN: HWND = null_mut();
@@ -42,12 +43,13 @@ static mut H_SEARCH: HWND = null_mut();
 static mut H_HEAD_LINE: HWND = null_mut();
 static mut H_HEAD_CODE: HWND = null_mut();
 static mut H_PAGE: HWND = null_mut();
+static mut H_GOTO_BOX: HWND = null_mut();
 static mut H_FONT: HFONT = null_mut();
 static mut CURRENT_PATH: Option<PathBuf> = None;
 static mut LAST_FIND: usize = 0;
+static mut LAST_FIND_BYTE: u64 = 0;
 static mut IS_LOADING: bool = false;
-// bismillah mode: pages
-static mut PAGE_STARTS: Vec<u64> = Vec::new(); // byte fin kaybda kol page
+static mut PAGE_STARTS: Vec<u64> = Vec::new();
 static mut PAGE_INDEX: usize = 0;
 static mut TOTAL_LINES: usize = 0;
 static mut FILE_SIZE: u64 = 0;
@@ -83,17 +85,26 @@ fn update_page_label() {
         let mb = FILE_SIZE as f64 / 1024.0 / 1024.0;
         let t = if CURRENT_PATH.is_none() {
             "page 1 / 1 - new".to_string()
-        } else if IS_BIG {
-            format!("page {} / {} - {} lines - {:.1} MB - bismillah mode", PAGE_INDEX + 1, total_pages, TOTAL_LINES, mb)
         } else {
             format!("page {} / {} - {} lines - {:.1} MB", PAGE_INDEX + 1, total_pages, TOTAL_LINES, mb)
         };
         set_text(H_PAGE, &t);
+        if !H_GOTO_BOX.is_null() {
+            set_text(H_GOTO_BOX, &format!("{}", PAGE_INDEX + 1));
+        }
     }
 }
 
-// kan9raw gher fin kaybda kol page, bla ma n7to text kamlo f memory
-// kaykhdm 7ta m3a 1GB, 7it kan9raw b buf 64KB
+fn goto_page(n: usize) {
+    unsafe {
+        if PAGE_STARTS.is_empty() { return; }
+        let mut idx = if n == 0 { 0 } else { n - 1 };
+        if idx >= PAGE_STARTS.len() { idx = PAGE_STARTS.len() - 1; }
+        load_page(idx);
+        SetFocus(H_MAIN);
+    }
+}
+
 fn scan_pages(path: &Path) -> bool {
     unsafe {
         PAGE_STARTS = vec![0];
@@ -113,7 +124,6 @@ fn scan_pages(path: &Path) -> bool {
                     TOTAL_LINES += 1;
                     lines_in_page += 1;
                     if lines_in_page >= PAGE_LINES {
-                        // page jdida katbda mn b3d \n
                         PAGE_STARTS.push(pos + i as u64 + 1);
                         lines_in_page = 0;
                     }
@@ -122,7 +132,6 @@ fn scan_pages(path: &Path) -> bool {
             pos += n as u64;
         }
         if TOTAL_LINES == 0 && FILE_SIZE > 0 { TOTAL_LINES = 1; }
-        // ila fichier ma kaynch fih \n f lkhr, kan7sbo stor lkhr
         if FILE_SIZE > 0 { TOTAL_LINES += 1; }
         true
     }
@@ -137,7 +146,6 @@ fn load_page(idx: usize) {
         let start = PAGE_STARTS[idx];
         let end = if idx + 1 < PAGE_STARTS.len() { PAGE_STARTS[idx + 1] } else { FILE_SIZE };
         let len = (end - start) as usize;
-        // gher page wa7da f memory, machi ga3 fichier
         let mut f = match File::open(&path) { Ok(x) => x, Err(_) => return };
         let _ = f.seek(SeekFrom::Start(start));
         let mut bytes = vec![0u8; len];
@@ -162,12 +170,8 @@ fn save_current_page() {
         let end = if idx + 1 < PAGE_STARTS.len() { PAGE_STARTS[idx + 1] } else { FILE_SIZE };
         let new_text = get_text(H_MAIN);
         let new_bytes = new_text.as_bytes();
-
-        // nktbo fichier jdid: 9bl page + page jdida + b3d page, b streaming 64KB
-        // bla ma n7to 100MB f memory
         let tmp = path.with_extension("tmp_cspad");
         let mut out = match File::create(&tmp) { Ok(x) => BufWriter::with_capacity(65536, x), Err(_) => return };
-        // 1) 9bl page
         {
             let mut f = File::open(&path).unwrap();
             let mut left = start;
@@ -180,9 +184,7 @@ fn save_current_page() {
                 left -= n as u64;
             }
         }
-        // 2) page jdida
         let _ = out.write_all(new_bytes);
-        // 3) b3d page
         {
             let mut f = File::open(&path).unwrap();
             let _ = f.seek(SeekFrom::Start(end));
@@ -197,14 +199,96 @@ fn save_current_page() {
         drop(out);
         let _ = fs::remove_file(&path);
         let _ = fs::rename(&tmp, &path);
-        // n3awd n7sb pages, 7it 3adad stor y9dr ytbdl
         scan_pages(&path);
-        // nraj3o l nafs page (ila b9at kayna)
         let mut new_idx = idx;
         if new_idx >= PAGE_STARTS.len() && !PAGE_STARTS.is_empty() { new_idx = PAGE_STARTS.len() - 1; }
-        // ma n3awdoch nloadiw, 7it text ba9i f EDIT, gher nupdatiw label
         PAGE_INDEX = new_idx;
         update_page_label();
+        update_head();
+    }
+}
+
+fn find_subslice(hay: &Vec<u8>, needle: &Vec<u8>) -> Option<usize> {
+    if needle.len() > hay.len() { return None; }
+    hay.windows(needle.len()).position(|w| w == needle.as_slice())
+}
+
+fn find_in_file_range(path: &Path, needle: &Vec<u8>, from: u64, to: u64) -> Option<u64> {
+    if needle.is_empty() || to <= from { return None; }
+    let mut f = File::open(path).ok()?;
+    let _ = f.seek(SeekFrom::Start(from));
+    let mut remaining = to - from;
+    let mut buf = vec![0u8; 65536];
+    let mut tail: Vec<u8> = Vec::new();
+    let mut base: u64 = from;
+    while remaining > 0 {
+        let want = remaining.min(65536) as usize;
+        let n = f.read(&mut buf[..want]).unwrap_or(0);
+        if n == 0 { break; }
+        let mut hay: Vec<u8> = Vec::with_capacity(tail.len() + n);
+        hay.extend_from_slice(&tail);
+        hay.extend_from_slice(&buf[..n]);
+        if let Some(pos) = find_subslice(&hay, needle) {
+            let found = base - tail.len() as u64 + pos as u64;
+            if found + needle.len() as u64 <= to {
+                return Some(found);
+            }
+        }
+        let keep = if needle.len() > 1 { needle.len() - 1 } else { 0 };
+        let keep = keep.min(hay.len());
+        tail = hay[hay.len() - keep..].to_vec();
+        base += n as u64;
+        remaining -= n as u64;
+    }
+    None
+}
+
+fn do_global_find(needle_str: &str) {
+    unsafe {
+        let path = match CURRENT_PATH.clone() { Some(p) => p, None => {
+            let text = get_text(H_MAIN);
+            let start = LAST_FIND;
+            if let Some(pos) = text[start..].find(needle_str).map(|i| i + start).or_else(|| text.find(needle_str)) {
+                let end = pos + needle_str.len();
+                SendMessageW(H_MAIN, EM_SETSEL as u32, pos as WPARAM, end as LPARAM);
+                SetFocus(H_MAIN);
+                LAST_FIND = end;
+            }
+            return;
+        }};
+        let needle: Vec<u8> = needle_str.as_bytes().to_vec();
+        let mut found = find_in_file_range(&path, &needle, LAST_FIND_BYTE, FILE_SIZE);
+        if found.is_none() && LAST_FIND_BYTE > 0 {
+            found = find_in_file_range(&path, &needle, 0, LAST_FIND_BYTE);
+        }
+        let off = match found { Some(x) => x, None => {
+            LAST_FIND_BYTE = 0; LAST_FIND = 0;
+            set_text(H_HEAD_CODE, &format!("code  |  NOT FOUND: {}  |  {}", needle_str, path.to_string_lossy()));
+            return;
+        }};
+        LAST_FIND_BYTE = off + needle.len() as u64;
+        let mut page_idx = 0usize;
+        for i in 0..PAGE_STARTS.len() {
+            if PAGE_STARTS[i] <= off { page_idx = i; } else { break; }
+        }
+        if page_idx != PAGE_INDEX {
+            load_page(page_idx);
+        }
+        let page_text = get_text(H_MAIN);
+        let page_start = PAGE_STARTS[page_idx];
+        let byte_in_page = (off - page_start) as usize;
+        let char_pos = page_text[..byte_in_page.min(page_text.len())].chars().count();
+        let search_from = char_pos.saturating_sub(2);
+        if let Some(pos) = page_text[search_from..].find(needle_str).map(|i| i + search_from) {
+            let end = pos + needle_str.len();
+            SendMessageW(H_MAIN, EM_SETSEL as u32, pos as WPARAM, end as LPARAM);
+            SetFocus(H_MAIN);
+            LAST_FIND = end;
+            SendMessageW(H_MAIN, EM_SCROLLCARET as u32, 0, 0);
+        } else {
+            SendMessageW(H_MAIN, EM_SETSEL as u32, char_pos as WPARAM, (char_pos + needle_str.len()) as LPARAM);
+            SetFocus(H_MAIN);
+        }
         update_head();
     }
 }
@@ -222,7 +306,6 @@ fn paint_numbers(hwnd: HWND, hdc: HDC) {
         let visible = ((rect.bottom - TOP) / line_h + 2).max(1) as usize;
         let first = SendMessageW(H_MAIN, EM_GETFIRSTVISIBLELINE as u32, 0, 0) as usize;
         let total_visual = SendMessageW(H_MAIN, EM_GETLINECOUNT as u32, 0, 0) as usize;
-        // offset dyal page: page 2 katbda mn 20001, machi mn 1
         let base = PAGE_INDEX * PAGE_LINES;
         let text = get_text(H_MAIN);
         let text16: Vec<u16> = text.encode_utf16().collect();
@@ -243,11 +326,11 @@ fn paint_numbers(hwnd: HWND, hdc: HDC) {
             prev_idx = idx;
             let s = format!("{:05}", logical);
             let w = to_wide(&s);
-            TextOutW(hdc, LEFT + LINE_W - 55, TOP + (i as i32 * line_h), w.as_ptr(), 5.min(s.len() as i32));
-            if s.len() > 5 {
-                let w2 = to_wide(&s);
-                TextOutW(hdc, LEFT + 2, TOP + (i as i32 * line_h), w2.as_ptr(), s.len() as i32);
-            }
+            let char_w = tm.tmAveCharWidth.max(10);
+            let text_w = char_w * s.len() as i32;
+            let x = LEFT + LINE_W - 5 - text_w;
+            let x = if x < LEFT + 2 { LEFT + 2 } else { x };
+            TextOutW(hdc, x, TOP + (i as i32 * line_h), w.as_ptr(), s.len() as i32);
         }
         SelectObject(hdc, old_font);
     }
@@ -265,7 +348,6 @@ fn update_head() {
 
 fn do_save(hwnd: HWND) {
     unsafe {
-        // ila fichier jdid bla smiya, save 3adi
         if CURRENT_PATH.is_none() {
             let text = get_text(H_MAIN);
             let mut file = vec![0u16; 1024];
@@ -282,7 +364,6 @@ fn do_save(hwnd: HWND) {
             }
             return;
         }
-        // fichier kbir wla sghir, save gher page
         save_current_page();
     }
 }
@@ -302,18 +383,20 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: UINT, wparam: WPARAM, lparam
             btn(ID_SAVE, "save", 90, 70);
             btn(ID_NEW, "new", 170, 70);
             let edit_class = to_wide("EDIT");
-            H_SEARCH = CreateWindowExW(WS_EX_CLIENTEDGE, edit_class.as_ptr(), null(), WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 250, 8, 250, 28, hwnd, ID_SEARCH as HMENU, hinst, null_mut());
-            btn(ID_FIND, "find", 510, 60);
-            btn(ID_PREV, "< prev", 580, 70);
-            btn(ID_NEXT, "next >", 660, 70);
+            H_SEARCH = CreateWindowExW(WS_EX_CLIENTEDGE, edit_class.as_ptr(), null(), WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 250, 8, 180, 28, hwnd, ID_SEARCH as HMENU, hinst, null_mut());
+            btn(ID_FIND, "find", 440, 50);
+            btn(ID_PREV, "< prev", 500, 70);
+            btn(ID_NEXT, "next >", 580, 70);
+            H_GOTO_BOX = CreateWindowExW(WS_EX_CLIENTEDGE, edit_class.as_ptr(), to_wide("1").as_ptr(), WS_CHILD | WS_VISIBLE | ES_NUMBER | ES_AUTOHSCROLL, 660, 8, 60, 28, hwnd, ID_GOTO_BOX as HMENU, hinst, null_mut());
+            btn(ID_GOTO, "go", 730, 40);
             let static_class = to_wide("STATIC");
             H_HEAD_LINE = CreateWindowExW(WS_EX_CLIENTEDGE, static_class.as_ptr(), to_wide("line").as_ptr(), WS_CHILD | WS_VISIBLE | SS_CENTER, LEFT, 48, LINE_W, 20, hwnd, ID_HEAD_LINE as HMENU, hinst, null_mut());
             H_HEAD_CODE = CreateWindowExW(WS_EX_CLIENTEDGE, static_class.as_ptr(), to_wide("code  |  untitled").as_ptr(), WS_CHILD | WS_VISIBLE, LEFT + LINE_W + 5, 48, 850, 20, hwnd, ID_HEAD_CODE as HMENU, hinst, null_mut());
-            H_PAGE = CreateWindowExW(WS_EX_CLIENTEDGE, static_class.as_ptr(), to_wide("page 1 / 1 - new").as_ptr(), WS_CHILD | WS_VISIBLE | SS_CENTER, 750, 8, 180, 28, hwnd, ID_PAGE as HMENU, hinst, null_mut());
+            H_PAGE = CreateWindowExW(WS_EX_CLIENTEDGE, static_class.as_ptr(), to_wide("page 1 / 1 - new").as_ptr(), WS_CHILD | WS_VISIBLE | SS_CENTER, 780, 8, 160, 28, hwnd, ID_PAGE as HMENU, hinst, null_mut());
             H_MAIN = CreateWindowExW(WS_EX_CLIENTEDGE, edit_class.as_ptr(), null(), WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL, LEFT + LINE_W + 5, TOP, 850, 500, hwnd, ID_MAIN as HMENU, hinst, null_mut());
             SendMessageW(H_MAIN, EM_SETLIMITTEXT as u32, MAX_TEXT as WPARAM, 0);
             SendMessageW(H_SEARCH, EM_SETLIMITTEXT as u32, 100000 as WPARAM, 0);
-            for h in [H_MAIN, H_SEARCH, H_HEAD_LINE, H_HEAD_CODE, H_PAGE] { if !h.is_null() { SendMessageW(h, WM_SETFONT, H_FONT as WPARAM, 1); } }
+            for h in [H_MAIN, H_SEARCH, H_HEAD_LINE, H_HEAD_CODE, H_PAGE, H_GOTO_BOX] { if !h.is_null() { SendMessageW(h, WM_SETFONT, H_FONT as WPARAM, 1); } }
             update_head(); update_page_label();
             0
         }
@@ -351,35 +434,42 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: UINT, wparam: WPARAM, lparam
                         CURRENT_PATH = Some(p.clone());
                         scan_pages(&p);
                         PAGE_INDEX = 0;
+                        LAST_FIND_BYTE = 0;
                         load_page(0);
                     }
                 }
                 ID_SAVE => { do_save(hwnd); }
-                ID_NEW => { set_text(H_MAIN, ""); LAST_FIND = 0; CURRENT_PATH = None; PAGE_STARTS = vec![0]; PAGE_INDEX = 0; TOTAL_LINES = 0; FILE_SIZE = 0; InvalidateRect(hwnd, null_mut(), 1); update_head(); update_page_label(); }
-                ID_PREV => {
-                    // save page l9dima 9bl ma ndozo ? la, ndozo bla save, bax ma ndiy3och
-                    // ila bghiti save, dir save 9bl prev
-                    if PAGE_INDEX > 0 { load_page(PAGE_INDEX - 1); }
-                }
-                ID_NEXT => {
-                    if PAGE_INDEX + 1 < PAGE_STARTS.len() { load_page(PAGE_INDEX + 1); }
+                ID_NEW => { set_text(H_MAIN, ""); LAST_FIND = 0; LAST_FIND_BYTE = 0; CURRENT_PATH = None; PAGE_STARTS = vec![0]; PAGE_INDEX = 0; TOTAL_LINES = 0; FILE_SIZE = 0; InvalidateRect(hwnd, null_mut(), 1); update_head(); update_page_label(); }
+                ID_PREV => { if PAGE_INDEX > 0 { load_page(PAGE_INDEX - 1); } }
+                ID_NEXT => { if PAGE_INDEX + 1 < PAGE_STARTS.len() { load_page(PAGE_INDEX + 1); } }
+                ID_GOTO => {
+                    let txt = get_text(H_GOTO_BOX);
+                    if let Ok(n) = txt.trim().parse::<usize>() {
+                        if n >= 1 { goto_page(n); }
+                    }
                 }
                 ID_FIND => {
-                    // find gher f had page, bax ma n7loch 100MB
                     let needle = get_text(H_SEARCH);
                     if needle.is_empty() { return 0; }
                     let text = get_text(H_MAIN);
                     let start = LAST_FIND;
-                    let found = text[start..].find(&needle).map(|i| i + start).or_else(|| text.find(&needle));
-                    if let Some(pos) = found {
+                    if let Some(pos) = text[start..].find(&needle).map(|i| i + start) {
                         let end = pos + needle.len();
                         SendMessageW(H_MAIN, EM_SETSEL as u32, pos as WPARAM, end as LPARAM);
                         SetFocus(H_MAIN);
-                        LAST_FIND = end; if LAST_FIND >= text.len() { LAST_FIND = 0; }
-                    } else { LAST_FIND = 0; }
+                        LAST_FIND = end;
+                        let byte_pos = text[..pos].as_bytes().len() as u64;
+                        LAST_FIND_BYTE = PAGE_STARTS[PAGE_INDEX] + byte_pos + needle.len() as u64;
+                        SendMessageW(H_MAIN, EM_SCROLLCARET as u32, 0, 0);
+                    } else {
+                        let page_end = if PAGE_INDEX + 1 < PAGE_STARTS.len() { PAGE_STARTS[PAGE_INDEX + 1] } else { FILE_SIZE };
+                        LAST_FIND_BYTE = page_end;
+                        do_global_find(&needle);
+                    }
                 }
                 ID_SELECT_ALL => {
                     if GetFocus() == H_SEARCH { SendMessageW(H_SEARCH, EM_SETSEL as u32, 0, -1); }
+                    else if GetFocus() == H_GOTO_BOX { SendMessageW(H_GOTO_BOX, EM_SETSEL as u32, 0, -1); }
                     else { SendMessageW(H_MAIN, EM_SETSEL as u32, 0, -1); SetFocus(H_MAIN); }
                 }
                 ID_UNDO => { SendMessageW(H_MAIN, EM_UNDO as u32, 0, 0); InvalidateRect(hwnd, null_mut(), 1); }
@@ -413,11 +503,15 @@ fn main() {
         let class_name = to_wide("CsPad");
         let wc = WNDCLASSW { style: CS_HREDRAW | CS_VREDRAW, lpfnWndProc: Some(wnd_proc), cbClsExtra: 0, cbWndExtra: 0, hInstance: hinst, hIcon: LoadIconW(null_mut(), IDI_APPLICATION), hCursor: LoadCursorW(null_mut(), IDC_ARROW), hbrBackground: (COLOR_WINDOW + 1) as HBRUSH, lpszMenuName: null(), lpszClassName: class_name.as_ptr() };
         RegisterClassW(&wc);
-        let hwnd = CreateWindowExW(0, class_name.as_ptr(), to_wide("CsPad - bismillah").as_ptr(), WS_OVERLAPPEDWINDOW | WS_VISIBLE, 250, 60, 950, 620, null_mut(), null_mut(), hinst, null_mut());
+        let hwnd = CreateWindowExW(0, class_name.as_ptr(), to_wide("CsPad - bismillah").as_ptr(), WS_OVERLAPPEDWINDOW | WS_VISIBLE, 250, 60, 980, 620, null_mut(), null_mut(), hinst, null_mut());
         let mut accels = [
             ACCEL { fVirt: (FCONTROL | FVIRTKEY) as BYTE, key: 'A' as WORD, cmd: ID_SELECT_ALL as WORD },
             ACCEL { fVirt: (FCONTROL | FVIRTKEY) as BYTE, key: 'S' as WORD, cmd: ID_SAVE as WORD },
             ACCEL { fVirt: (FCONTROL | FVIRTKEY) as BYTE, key: 'Z' as WORD, cmd: ID_UNDO as WORD },
+            ACCEL { fVirt: FVIRTKEY as BYTE, key: VK_NEXT as WORD, cmd: ID_NEXT as WORD },
+            ACCEL { fVirt: FVIRTKEY as BYTE, key: VK_PRIOR as WORD, cmd: ID_PREV as WORD },
+            ACCEL { fVirt: (FCONTROL | FVIRTKEY) as BYTE, key: VK_RIGHT as WORD, cmd: ID_NEXT as WORD },
+            ACCEL { fVirt: (FCONTROL | FVIRTKEY) as BYTE, key: VK_LEFT as WORD, cmd: ID_PREV as WORD },
         ];
         let haccel = CreateAcceleratorTableW(accels.as_mut_ptr(), accels.len() as i32);
         ShowWindow(hwnd, SW_SHOW); UpdateWindow(hwnd);
